@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import GuidesExplorer, { type GuideItem } from "@/components/GuidesExplorer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ function unwrap<T>(val: T | T[]): T {
   return Array.isArray(val) ? val[0] : val;
 }
 
-async function getAllGuides() {
+async function getAllGuides(): Promise<GuideItem[]> {
   "use cache";
 
   const { data } = await supabase
@@ -32,56 +32,50 @@ async function getAllGuides() {
       game_types!inner(slug, name),
       bonus_types!inner(slug, name)
     `)
-    .limit(50);
+    .limit(100);
 
-  return (data as SeoGuide[] | null) ?? [];
+  const raw = (data as SeoGuide[] | null) ?? [];
+
+  return raw.map((guide) => {
+    const country = unwrap(guide.countries);
+    const payment = unwrap(guide.payment_methods);
+    const game = unwrap(guide.game_types);
+    const bonus = unwrap(guide.bonus_types);
+
+    return {
+      href: `/${country.slug}/${payment.slug}/${game.slug}/${bonus.slug}`,
+      h1_title: guide.h1_title,
+      countrySlug: country.slug,
+      countryName: country.name,
+      paymentSlug: payment.slug,
+      paymentName: payment.name,
+      gameSlug: game.slug,
+      gameName: game.name,
+      bonusSlug: bonus.slug,
+      bonusName: bonus.name,
+    };
+  });
 }
 
 export default async function HomePage() {
   const guides = await getAllGuides();
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 py-14 px-4">
+    <main className="min-h-screen bg-slate-950 text-slate-100 py-12 px-4">
       <div className="max-w-4xl mx-auto">
-        <header className="mb-12">
+        <header className="mb-10">
           <p className="text-xs uppercase tracking-widest text-emerald-400 font-semibold mb-2">
-            CasinoRankBet
+            Comparador actualizado
           </p>
-          <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-4">
+          <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-4 leading-tight">
             Guías de Casinos y Bonos Verificados
           </h1>
           <p className="text-slate-400 text-lg">
-            Encuentra las mejores plataformas según tu país, método de pago y juego favorito.
+            Filtra por método de pago, juego y tipo de bono para encontrar las mejores plataformas verificadas.
           </p>
         </header>
 
-        <section className="grid gap-4 sm:grid-cols-2">
-          {guides.map((guide, index) => {
-            const country = unwrap(guide.countries);
-            const payment = unwrap(guide.payment_methods);
-            const game = unwrap(guide.game_types);
-            const bonus = unwrap(guide.bonus_types);
-            const href = `/${country.slug}/${payment.slug}/${game.slug}/${bonus.slug}`;
-
-            return (
-              <Link
-                key={index}
-                href={href}
-                className="block bg-slate-900 border border-slate-800 hover:border-emerald-500/60 rounded-xl p-5 transition"
-              >
-                <div className="text-xs uppercase tracking-wider text-emerald-400 font-semibold mb-2">
-                  {country.name} · {payment.name} · {game.name}
-                </div>
-                <h2 className="text-lg font-bold text-white leading-snug mb-3">
-                  {guide.h1_title}
-                </h2>
-                <span className="text-sm text-emerald-400 font-medium">
-                  Ver guía completa →
-                </span>
-              </Link>
-            );
-          })}
-        </section>
+        <GuidesExplorer guides={guides} />
       </div>
     </main>
   );
