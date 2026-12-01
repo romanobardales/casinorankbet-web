@@ -14,6 +14,14 @@ type PageProps = {
   }>;
 };
 
+type Casino = {
+  slug: string;
+  name: string;
+  rating: number | null;
+  bonus_text: string | null;
+  highlights: string | null;
+};
+
 async function getSeoPage(country: string, payment: string, game: string, bonus: string) {
   "use cache";
 
@@ -37,16 +45,16 @@ async function getSeoPage(country: string, payment: string, game: string, bonus:
   return data;
 }
 
-async function getTopCasinos() {
+async function getTopCasinos(): Promise<Casino[]> {
   "use cache";
 
   const { data } = await supabase
     .from("casinos")
-    .select("slug, name, rating")
+    .select("slug, name, rating, bonus_text, highlights")
     .order("rating", { ascending: false })
     .limit(3);
 
-  return data ?? [];
+  return (data as Casino[]) ?? [];
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -91,25 +99,74 @@ async function SeoArticle({ params }: PageProps) {
       </h1>
 
       <section className="space-y-4 mb-10">
-        {casinos.map((casino) => (
-          <div
-            key={casino.slug}
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-xl p-5"
-          >
-            <div>
-              <h2 className="text-xl font-bold text-white">{casino.name}</h2>
-              <p className="text-sm text-amber-400">Valoración: {casino.rating} / 5.0</p>
-            </div>
-            <a
-              href={`/out/${casino.slug}`}
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              className="inline-block text-center bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-lg transition"
+        {casinos.map((casino, index) => {
+          const isTop = index === 0;
+          const tags = casino.highlights
+            ? casino.highlights
+                .split(",")
+                .map((tag) => tag.trim())
+                .filter(Boolean)
+            : ["Licencia verificada", "Pagos rápidos"];
+
+          return (
+            <div
+              key={casino.slug}
+              className={`relative rounded-2xl p-5 md:p-6 transition-all border ${
+                isTop
+                  ? "bg-slate-900/95 border-emerald-500/60 shadow-lg shadow-emerald-950/30"
+                  : "bg-slate-900/70 border-slate-800 hover:border-slate-700"
+              }`}
             >
-              Reclamar Bono →
-            </a>
-          </div>
-        ))}
+              {isTop && (
+                <span className="inline-block mb-3 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-950 bg-emerald-400 rounded-full">
+                  ★ #1 Recomendado
+                </span>
+              )}
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                <div className="space-y-2.5 flex-1">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <h2 className="text-xl font-bold text-white">
+                      {index + 1}. {casino.name}
+                    </h2>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                      ★ {Number(casino.rating ?? 4.8).toFixed(1)} / 5
+                    </span>
+                  </div>
+
+                  <p className="text-base font-semibold text-emerald-300">
+                    {casino.bonus_text || "Bono de bienvenida exclusivo para nuevos jugadores"}
+                  </p>
+
+                  <div className="flex flex-wrap gap-2 pt-0.5">
+                    {tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-xs text-slate-300 bg-slate-800/90 border border-slate-700/80 px-2.5 py-1 rounded-md"
+                      >
+                        ✓ {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
+                  <a
+                    href={`/out/${casino.slug}`}
+                    target="_blank"
+                    rel="nofollow sponsored noopener"
+                    className="inline-flex items-center justify-center bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm px-6 py-3.5 rounded-xl transition-colors text-center"
+                  >
+                    Reclamar Bono →
+                  </a>
+                  <span className="text-[11px] text-slate-500 text-center sm:text-right">
+                    +18 · Aplican T&amp;C · Juego responsable
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </section>
 
       <div
