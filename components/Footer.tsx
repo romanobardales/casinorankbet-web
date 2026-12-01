@@ -1,11 +1,9 @@
 import Link from "next/link";
 
 export default function Footer() {
-
-
   return (
     <footer className="border-t border-slate-800 bg-slate-950 text-slate-400 text-sm">
-      <div className="mx-auto max-w-5xl px-6 py-10 space-y-6">
+      <div className="mx-auto max-w-4xl px-4 py-10 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-emerald-500/80 text-xs font-bold text-emerald-400">
@@ -19,19 +17,20 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-4 text-xs">
+          <nav className="flex flex-wrap gap-x-5 gap-y-2 text-xs">
             <Link href="/" className="hover:text-emerald-400 transition-colors">
               Inicio
             </Link>
-            <a
-              href="https://www.begambleaware.org/"
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="hover:text-emerald-400 transition-colors"
-            >
+            <Link href="/juego-responsable" className="hover:text-emerald-400 transition-colors">
               Juego Responsable
-            </a>
-          </div>
+            </Link>
+            <Link href="/privacidad" className="hover:text-emerald-400 transition-colors">
+              Privacidad
+            </Link>
+            <Link href="/contacto" className="hover:text-emerald-400 transition-colors">
+              Contacto
+            </Link>
+          </nav>
         </div>
 
         <div className="space-y-2 border-t border-slate-800/80 pt-6 text-xs leading-relaxed text-slate-500">
