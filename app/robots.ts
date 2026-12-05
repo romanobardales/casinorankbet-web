@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: "/out/",
     },
-    sitemap: "https://casinorankbet.com/sitemap.xml",
+    sitemap: "https://www.casinorankbet.com/sitemap.xml",
   };
 }

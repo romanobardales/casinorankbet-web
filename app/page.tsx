@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "CasinoRankBet | Guías de Casinos, Bonos y Pagos Verificados",
   description:
     "Compara los mejores casinos online por país, método de pago, juego y tipo de bono. Guías actualizadas y enlaces verificados.",
+  alternates: {
+    canonical: "/",
+  },
 };
 
 type SeoGuide = {
