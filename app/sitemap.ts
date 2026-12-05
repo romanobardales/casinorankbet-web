@@ -1,60 +1,50 @@
 import type { MetadataRoute } from "next";
-import { createClient } from "@supabase/supabase-js";
-
-// Regenera el sitemap cada hora (si prefieres tiempo real en cada petición, usa: export const dynamic = "force-dynamic";)
-
+import { supabase } from "@/lib/supabase";
 
 const BASE_URL = "https://www.casinorankbet.com";
 
+type SitemapRow = {
+  countries: { slug: string } | { slug: string }[];
+  payment_methods: { slug: string } | { slug: string }[];
+  game_types: { slug: string } | { slug: string }[];
+  bonus_types: { slug: string } | { slug: string }[];
+};
+
+function unwrap<T>(val: T | T[]): T {
+  return Array.isArray(val) ? val[0] : val;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  const { data } = await supabase.from("seo_content").select(`
+    countries!inner(slug),
+    payment_methods!inner(slug),
+    game_types!inner(slug),
+    bonus_types!inner(slug)
+  `);
 
-  // Ajusta el nombre de la tabla y columnas según tu esquema real en Supabase
-  const { data: guias, error } = await supabase
-    .from("guias_seo") // <-- Reemplaza por el nombre de tu tabla
-    .select("pais, metodo_pago, juego, bono, updated_at, created_at");
+  const rows = (data as SitemapRow[] | null) ?? [];
 
-  if (error || !guias) {
-    return [
-      {
-        url: BASE_URL,
-        lastModified: new Date(),
-        changeFrequency: "daily",
-        priority: 1,
-      },
-    ];
-  }
-
-  const guideEntries: MetadataRoute.Sitemap = guias.map((g) => {
-    // Si guardas la ruta en una sola columna (ej. g.slug = "chile/webpay/aviator/bienvenida"),
-    // cambia esta línea por: const path = g.slug.replace(/^\/+/, "");
-    const path = `${g.pais}/${g.metodo_pago}/${g.juego}/${g.bono}`;
-    const lastMod = g.updated_at || g.created_at;
+  const dynamicRoutes: MetadataRoute.Sitemap = rows.map((row) => {
+    const country = unwrap(row.countries).slug;
+    const payment = unwrap(row.payment_methods).slug;
+    const game = unwrap(row.game_types).slug;
+    const bonus = unwrap(row.bonus_types).slug;
 
     return {
-      url: `${BASE_URL}/${path}`,
-      lastModified: lastMod ? new Date(lastMod) : new Date(),
+      url: `${BASE_URL}/${country}/${payment}/${game}/${bonus}`,
+      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     };
   });
 
-  // Usa la fecha de la guía más reciente como lastModified de la portada
-  const latestUpdate = guideEntries.reduce<Date>((latest, entry) => {
-    const date = entry.lastModified ? new Date(entry.lastModified) : latest;
-    return date > latest ? date : latest;
-  }, new Date(0));
-
   return [
     {
       url: BASE_URL,
-      lastModified: latestUpdate.getTime() > 0 ? latestUpdate : new Date(),
+      lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1,
     },
-    ...guideEntries,
+    ...dynamicRoutes,
   ];
 }
