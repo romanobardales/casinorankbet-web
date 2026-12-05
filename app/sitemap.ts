@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 
 // Regenera el sitemap cada hora (si prefieres tiempo real en cada petición, usa: export const dynamic = "force-dynamic";)
-export const revalidate = 3600;
+
 
 const BASE_URL = "https://www.casinorankbet.com";
 
