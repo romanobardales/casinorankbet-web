@@ -80,6 +80,17 @@ export default function JuegoResponsablePage() {
           </ul>
         </section>
 
+        <section className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 space-y-2.5">
+          <h2 className="text-xl font-bold text-white">Marco informativo en Chile</h2>
+          <p className="text-slate-300 text-sm leading-relaxed">
+            CasinoRankBet es un portal exclusivamente informativo y no opera juegos de azar. Los
+            operadores analizados funcionan bajo licencias internacionales verificables (como MGA,
+            Curaçao o Kahnawake) mientras la regulación específica de plataformas online continúa
+            en trámite legislativo en Chile. Verifica siempre las herramientas de autoexclusión y
+            límites de depósito disponibles en cada operador antes de jugar.
+          </p>
+        </section>
+
         <div className="pt-4">
           <Link href="/" className="text-sm text-emerald-400 hover:text-emerald-300 font-medium">
             ← Volver a las guías

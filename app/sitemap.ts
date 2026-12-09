@@ -1,51 +1,148 @@
+import { cacheLife, cacheTag } from "next/cache";
 import type { MetadataRoute } from "next";
 import { supabase } from "@/lib/supabase";
 import { SITE_URL, buildCanonicalPath, unwrapRelation } from "@/lib/site";
 
 type SitemapRow = {
+  published_at: string | null;
   countries: { slug: string } | { slug: string }[];
   payment_methods: { slug: string } | { slug: string }[];
   game_types: { slug: string } | { slug: string }[];
   bonus_types: { slug: string } | { slug: string }[];
 };
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { data } = await supabase
-    .from("seo_content")
-    .select(`
-      countries!inner(slug),
-      payment_methods!inner(slug),
-      game_types!inner(slug),
-      bonus_types!inner(slug)
-    `)
-    .limit(500);
+type ActiveOfferRow = {
+  countries: { slug: string } | { slug: string }[];
+  bonus_types: { slug: string } | { slug: string }[];
+};
 
-  const rows = (data as SitemapRow[] | null) ?? [];
+async function getSitemapEntries(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("seo-guides", "casino-offers", "sitemap");
 
+  const [{ data: guideRows }, { data: activeOffers }, { data: latestCasino }] =
+    await Promise.all([
+      supabase
+        .from("seo_content")
+        .select(`
+          published_at,
+          countries!inner(slug),
+          payment_methods!inner(slug),
+          game_types!inner(slug),
+          bonus_types!inner(slug)
+        `)
+        .limit(500),
+      supabase
+        .from("casino_offers")
+        .select(`
+          countries!inner(slug),
+          bonus_types!inner(slug)
+        `)
+        .eq("is_active", true),
+      supabase
+        .from("casinos")
+        .select("updated_at")
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ]);
+
+  const activeBonusKeys = new Set<string>();
+  for (const row of (activeOffers as ActiveOfferRow[] | null) ?? []) {
+    const c = unwrapRelation(row.countries)?.slug?.toLowerCase();
+    const b = unwrapRelation(row.bonus_types)?.slug?.toLowerCase();
+    if (c && b) activeBonusKeys.add(`${c}:${b}`);
+  }
+
+  const latestCasinoDate = latestCasino?.updated_at
+    ? new Date(latestCasino.updated_at)
+    : new Date("2026-12-09T00:00:00Z");
+
+  const rows = (guideRows as SitemapRow[] | null) ?? [];
+  const countryHubs = new Map<string, Date>();
+  const paymentHubs = new Map<string, Date>();
   const dynamicRoutes: MetadataRoute.Sitemap = [];
+
   for (const row of rows) {
-    const country = unwrapRelation(row.countries)?.slug;
-    const payment = unwrapRelation(row.payment_methods)?.slug;
-    const game = unwrapRelation(row.game_types)?.slug;
-    const bonus = unwrapRelation(row.bonus_types)?.slug;
+    const country = unwrapRelation(row.countries)?.slug?.toLowerCase();
+    const payment = unwrapRelation(row.payment_methods)?.slug?.toLowerCase();
+    const game = unwrapRelation(row.game_types)?.slug?.toLowerCase();
+    const bonus = unwrapRelation(row.bonus_types)?.slug?.toLowerCase();
 
     if (!country || !payment || !game || !bonus) continue;
 
+    const rowDate = row.published_at ? new Date(row.published_at) : latestCasinoDate;
+    const effectiveDate = rowDate > latestCasinoDate ? rowDate : latestCasinoDate;
+
+    const prevCountryDate = countryHubs.get(country);
+    if (!prevCountryDate || effectiveDate > prevCountryDate) {
+      countryHubs.set(country, effectiveDate);
+    }
+
+    const paymentKey = `${country}/${payment}`;
+    const prevPaymentDate = paymentHubs.get(paymentKey);
+    if (!prevPaymentDate || effectiveDate > prevPaymentDate) {
+      paymentHubs.set(paymentKey, effectiveDate);
+    }
+
+    // No enviar URLs marcadas con noindex (sin-deposito sin ofertas activas) al sitemap
+    if (bonus === "sin-deposito" && !activeBonusKeys.has(`${country}:${bonus}`)) {
+      continue;
+    }
+
     dynamicRoutes.push({
       url: `${SITE_URL}${buildCanonicalPath(country, payment, game, bonus)}`,
-      lastModified: new Date(),
+      lastModified: effectiveDate,
       changeFrequency: "weekly",
       priority: 0.8,
     });
   }
 
+  const hubRoutes: MetadataRoute.Sitemap = [
+    ...Array.from(countryHubs.entries()).map(([country, lastMod]) => ({
+      url: `${SITE_URL}${buildCanonicalPath(country)}`,
+      lastModified: lastMod,
+      changeFrequency: "daily" as const,
+      priority: 0.9,
+    })),
+    ...Array.from(paymentHubs.entries()).map(([key, lastMod]) => {
+      const [country, payment] = key.split("/");
+      return {
+        url: `${SITE_URL}${buildCanonicalPath(country, payment)}`,
+        lastModified: lastMod,
+        changeFrequency: "daily" as const,
+        priority: 0.85,
+      };
+    }),
+  ];
+
+  const staticTrustRoutes: MetadataRoute.Sitemap = [
+    "/metodologia",
+    "/juego-responsable",
+    "/politica-privacidad",
+    "/terminos",
+    "/contacto",
+  ].map((path) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: latestCasinoDate,
+    changeFrequency: "monthly",
+    priority: 0.4,
+  }));
+
   return [
     {
       url: SITE_URL,
-      lastModified: new Date(),
+      lastModified: latestCasinoDate,
       changeFrequency: "daily",
       priority: 1,
     },
+    ...hubRoutes,
     ...dynamicRoutes,
+    ...staticTrustRoutes,
   ];
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  return getSitemapEntries();
 }

@@ -45,6 +45,7 @@ type SeoGuide = {
 };
 
 type FeaturedPaymentGroup = {
+  countrySlug: string;
   paymentSlug: string;
   paymentName: string;
   guides: GuideItem[];
@@ -110,6 +111,7 @@ function getFeaturedGroups(guides: GuideItem[]): FeaturedPaymentGroup[] {
     let group = byPayment.get(guide.paymentSlug);
     if (!group) {
       group = {
+        countrySlug: guide.countrySlug,
         paymentSlug: guide.paymentSlug,
         paymentName: guide.paymentName,
         guides: [],
@@ -164,16 +166,24 @@ export default async function HomePage() {
             aria-labelledby="featured-guides-heading"
             className="mb-10 bg-slate-900/50 border border-slate-800 rounded-2xl p-5"
           >
-            <div className="mb-4">
-              <h2
-                id="featured-guides-heading"
-                className="text-lg font-bold text-white"
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2
+                  id="featured-guides-heading"
+                  className="text-lg font-bold text-white"
+                >
+                  Guías principales por método de pago
+                </h2>
+                <p className="text-xs text-slate-400 mt-1">
+                  Acceso directo a los hubs de pago y comparativas más consultadas en Chile.
+                </p>
+              </div>
+              <Link
+                href="/chile"
+                className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition"
               >
-                Guías principales por método de pago
-              </h2>
-              <p className="text-xs text-slate-400 mt-1">
-                Acceso directo a las comparativas más consultadas en Chile.
-              </p>
+                Ver Ranking Chile (CLP) →
+              </Link>
             </div>
 
             <div className="grid gap-4 grid-cols-1 md:grid-cols-3">
@@ -182,9 +192,20 @@ export default async function HomePage() {
                   key={group.paymentSlug}
                   className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4"
                 >
-                  <h3 className="text-xs uppercase tracking-wider text-emerald-400 font-bold mb-3">
-                    {group.paymentName}
-                  </h3>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <Link
+                      href={buildCanonicalPath(group.countrySlug, group.paymentSlug)}
+                      className="text-xs uppercase tracking-wider text-emerald-400 hover:text-emerald-300 font-bold transition"
+                    >
+                      {group.paymentName}
+                    </Link>
+                    <Link
+                      href={buildCanonicalPath(group.countrySlug, group.paymentSlug)}
+                      className="text-[11px] text-slate-400 hover:text-emerald-300 transition"
+                    >
+                      Ver hub →
+                    </Link>
+                  </div>
                   <ul className="space-y-2">
                     {group.guides.map((guide) => (
                       <li key={guide.href}>
