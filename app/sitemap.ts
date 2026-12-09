@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { supabase } from "@/lib/supabase";
-
-const BASE_URL = "https://www.casinorankbet.com";
+import { SITE_URL, buildCanonicalPath, unwrapRelation } from "@/lib/site";
 
 type SitemapRow = {
   countries: { slug: string } | { slug: string }[];
@@ -10,37 +9,39 @@ type SitemapRow = {
   bonus_types: { slug: string } | { slug: string }[];
 };
 
-function unwrap<T>(val: T | T[]): T {
-  return Array.isArray(val) ? val[0] : val;
-}
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { data } = await supabase.from("seo_content").select(`
-    countries!inner(slug),
-    payment_methods!inner(slug),
-    game_types!inner(slug),
-    bonus_types!inner(slug)
-  `);
+  const { data } = await supabase
+    .from("seo_content")
+    .select(`
+      countries!inner(slug),
+      payment_methods!inner(slug),
+      game_types!inner(slug),
+      bonus_types!inner(slug)
+    `)
+    .limit(500);
 
   const rows = (data as SitemapRow[] | null) ?? [];
 
-  const dynamicRoutes: MetadataRoute.Sitemap = rows.map((row) => {
-    const country = unwrap(row.countries).slug;
-    const payment = unwrap(row.payment_methods).slug;
-    const game = unwrap(row.game_types).slug;
-    const bonus = unwrap(row.bonus_types).slug;
+  const dynamicRoutes: MetadataRoute.Sitemap = [];
+  for (const row of rows) {
+    const country = unwrapRelation(row.countries)?.slug;
+    const payment = unwrapRelation(row.payment_methods)?.slug;
+    const game = unwrapRelation(row.game_types)?.slug;
+    const bonus = unwrapRelation(row.bonus_types)?.slug;
 
-    return {
-      url: `${BASE_URL}/${country}/${payment}/${game}/${bonus}`,
+    if (!country || !payment || !game || !bonus) continue;
+
+    dynamicRoutes.push({
+      url: `${SITE_URL}${buildCanonicalPath(country, payment, game, bonus)}`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
-    };
-  });
+    });
+  }
 
   return [
     {
-      url: BASE_URL,
+      url: SITE_URL,
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1,

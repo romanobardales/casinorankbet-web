@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Contacto y Colaboraciones | CasinoRankBet",
   description:
     "Contacta con el equipo editorial y comercial de CasinoRankBet para consultas, correcciones de bonos y programas de afiliados.",
+  alternates: {
+    canonical: "/contacto",
+  },
 };
 
 export default function ContactoPage() {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -16,10 +17,16 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.casinorankbet.com"),
-  title: "CasinoRankBet | Guías de Casinos, Bonos y Pagos Verificados",
+  metadataBase: new URL(SITE_URL),
+  title: `${SITE_NAME} | Guías de Casinos, Bonos y Pagos Verificados`,
   description:
     "Compara los mejores casinos online por país, método de pago, juego y tipo de bono. Guías actualizadas y enlaces verificados.",
+  openGraph: {
+    siteName: SITE_NAME,
+    locale: "es_CL",
+    type: "website",
+    url: SITE_URL,
+  },
   robots: {
     index: true,
     follow: true,

@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Política de Privacidad y Afiliados | CasinoRankBet",
   description:
     "Información sobre privacidad, uso de datos técnicos y política de enlaces de afiliado en CasinoRankBet.",
+  alternates: {
+    canonical: "/privacidad",
+  },
 };
 
 export default function PrivacidadPage() {

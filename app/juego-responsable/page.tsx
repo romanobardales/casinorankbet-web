@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Juego Responsable (+18) | CasinoRankBet",
   description:
     "Pautas de juego responsable, herramientas de control y recursos gratuitos de ayuda profesional.",
+  alternates: {
+    canonical: "/juego-responsable",
+  },
 };
 
 export default function JuegoResponsablePage() {

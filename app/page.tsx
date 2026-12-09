@@ -1,30 +1,59 @@
-import { supabase } from "@/lib/supabase";
-import GuidesExplorer, { type GuideItem } from "@/components/GuidesExplorer";
+import { cacheLife, cacheTag } from "next/cache";
+import Link from "next/link";
 import type { Metadata } from "next";
+import { supabase } from "@/lib/supabase";
+import {
+  SITE_NAME,
+  buildCanonicalPath,
+  formatSlugLabel,
+  unwrapRelation,
+} from "@/lib/site";
+import GuidesExplorer, { type GuideItem } from "@/components/GuidesExplorer";
 
 export const metadata: Metadata = {
-  title: "CasinoRankBet | Guías de Casinos, Bonos y Pagos Verificados",
+  title: `${SITE_NAME} | Guías de Casinos, Bonos y Pagos Verificados en Chile`,
   description:
-    "Compara los mejores casinos online por país, método de pago, juego y tipo de bono. Guías actualizadas y enlaces verificados.",
+    "Compara los mejores casinos online en Chile por método de pago (Webpay, CuentaRUT, USDT), juego y tipo de bono. Guías actualizadas y enlaces verificados.",
   alternates: {
     canonical: "/",
+    languages: {
+      "es-CL": "/",
+    },
+  },
+  openGraph: {
+    title: `${SITE_NAME} | Guías de Casinos, Bonos y Pagos Verificados en Chile`,
+    description:
+      "Compara casinos online en Chile por método de pago, juego y tipo de bono con condiciones verificadas.",
+    url: "/",
+    type: "website",
+    locale: "es_CL",
+    siteName: SITE_NAME,
   },
 };
 
-type SeoGuide = {
-  h1_title: string;
-  countries: { slug: string; name: string } | { slug: string; name: string }[];
-  payment_methods: { slug: string; name: string } | { slug: string; name: string }[];
-  game_types: { slug: string; name: string } | { slug: string; name: string }[];
-  bonus_types: { slug: string; name: string } | { slug: string; name: string }[];
+type RelationEntity = {
+  slug: string;
+  name: string;
 };
 
-function unwrap<T>(val: T | T[]): T {
-  return Array.isArray(val) ? val[0] : val;
-}
+type SeoGuide = {
+  h1_title: string | null;
+  countries: RelationEntity | RelationEntity[];
+  payment_methods: RelationEntity | RelationEntity[];
+  game_types: RelationEntity | RelationEntity[];
+  bonus_types: RelationEntity | RelationEntity[];
+};
+
+type FeaturedPaymentGroup = {
+  paymentSlug: string;
+  paymentName: string;
+  guides: GuideItem[];
+};
 
 async function getAllGuides(): Promise<GuideItem[]> {
   "use cache";
+  cacheLife("hours");
+  cacheTag("seo-guides");
 
   const { data } = await supabase
     .from("seo_content")
@@ -35,48 +64,149 @@ async function getAllGuides(): Promise<GuideItem[]> {
       game_types!inner(slug, name),
       bonus_types!inner(slug, name)
     `)
-    .limit(100);
+    .limit(500);
 
   const raw = (data as SeoGuide[] | null) ?? [];
 
-  return raw.map((guide) => {
-    const country = unwrap(guide.countries);
-    const payment = unwrap(guide.payment_methods);
-    const game = unwrap(guide.game_types);
-    const bonus = unwrap(guide.bonus_types);
+  const items: GuideItem[] = [];
+  for (const guide of raw) {
+    const country = unwrapRelation(guide.countries);
+    const payment = unwrapRelation(guide.payment_methods);
+    const game = unwrapRelation(guide.game_types);
+    const bonus = unwrapRelation(guide.bonus_types);
 
-    return {
-      href: `/${country.slug}/${payment.slug}/${game.slug}/${bonus.slug}`,
-      h1_title: guide.h1_title,
-      countrySlug: country.slug,
-      countryName: country.name,
-      paymentSlug: payment.slug,
-      paymentName: payment.name,
-      gameSlug: game.slug,
-      gameName: game.name,
-      bonusSlug: bonus.slug,
-      bonusName: bonus.name,
-    };
-  });
+    if (!country?.slug || !payment?.slug || !game?.slug || !bonus?.slug) {
+      continue;
+    }
+
+    const countryName = country.name?.trim() || formatSlugLabel(country.slug);
+    const paymentName = payment.name?.trim() || formatSlugLabel(payment.slug);
+    const gameName = game.name?.trim() || formatSlugLabel(game.slug);
+    const bonusName = bonus.name?.trim() || formatSlugLabel(bonus.slug);
+
+    items.push({
+      href: buildCanonicalPath(country.slug, payment.slug, game.slug, bonus.slug),
+      h1_title:
+        guide.h1_title?.trim() ||
+        `Casinos en ${countryName} con ${paymentName} para ${gameName} (${bonusName})`,
+      countrySlug: country.slug.toLowerCase(),
+      countryName,
+      paymentSlug: payment.slug.toLowerCase(),
+      paymentName,
+      gameSlug: game.slug.toLowerCase(),
+      gameName,
+      bonusSlug: bonus.slug.toLowerCase(),
+      bonusName,
+    });
+  }
+
+  return items.sort((a, b) => a.href.localeCompare(b.href));
+}
+
+function getFeaturedGroups(guides: GuideItem[]): FeaturedPaymentGroup[] {
+  const byPayment = new Map<string, FeaturedPaymentGroup>();
+
+  for (const guide of guides) {
+    let group = byPayment.get(guide.paymentSlug);
+    if (!group) {
+      group = {
+        paymentSlug: guide.paymentSlug,
+        paymentName: guide.paymentName,
+        guides: [],
+      };
+      byPayment.set(guide.paymentSlug, group);
+    }
+
+    // Priorizar las guías principales de bono de bienvenida por cada juego dentro del método de pago
+    if (guide.bonusSlug === "bienvenida") {
+      group.guides.push(guide);
+    }
+  }
+
+  // Fallback si algún método de pago no tuviera bono "bienvenida"
+  for (const group of byPayment.values()) {
+    if (group.guides.length === 0) {
+      group.guides = guides
+        .filter((g) => g.paymentSlug === group.paymentSlug)
+        .slice(0, 4);
+    } else {
+      group.guides = group.guides.slice(0, 4);
+    }
+  }
+
+  return Array.from(byPayment.values()).sort((a, b) =>
+    a.paymentName.localeCompare(b.paymentName, "es")
+  );
 }
 
 export default async function HomePage() {
   const guides = await getAllGuides();
+  const featuredGroups = getFeaturedGroups(guides);
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100 py-12 px-4">
       <div className="max-w-4xl mx-auto">
         <header className="mb-10">
           <p className="text-xs uppercase tracking-widest text-emerald-400 font-semibold mb-2">
-            Comparador actualizado
+            Comparador actualizado · Chile (CLP)
           </p>
           <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-4 leading-tight">
             Guías de Casinos y Bonos Verificados
           </h1>
           <p className="text-slate-400 text-lg">
-            Filtra por método de pago, juego y tipo de bono para encontrar las mejores plataformas verificadas.
+            Filtra por método de pago, juego y tipo de bono para encontrar plataformas verificadas
+            con depósitos en pesos chilenos y condiciones transparentes.
           </p>
         </header>
+
+        {featuredGroups.length > 0 && (
+          <section
+            aria-labelledby="featured-guides-heading"
+            className="mb-10 bg-slate-900/50 border border-slate-800 rounded-2xl p-5"
+          >
+            <div className="mb-4">
+              <h2
+                id="featured-guides-heading"
+                className="text-lg font-bold text-white"
+              >
+                Guías principales por método de pago
+              </h2>
+              <p className="text-xs text-slate-400 mt-1">
+                Acceso directo a las comparativas más consultadas en Chile.
+              </p>
+            </div>
+
+            <div className="grid gap-4 grid-cols-1 md:grid-cols-3">
+              {featuredGroups.map((group) => (
+                <div
+                  key={group.paymentSlug}
+                  className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4"
+                >
+                  <h3 className="text-xs uppercase tracking-wider text-emerald-400 font-bold mb-3">
+                    {group.paymentName}
+                  </h3>
+                  <ul className="space-y-2">
+                    {group.guides.map((guide) => (
+                      <li key={guide.href}>
+                        <Link
+                          href={guide.href}
+                          className="group flex items-center justify-between gap-2 text-sm text-slate-200 hover:text-emerald-300 transition-colors"
+                        >
+                          <span className="truncate">
+                            {guide.gameName} · {guide.bonusName}
+                          </span>
+                          <span className="text-emerald-400 shrink-0 text-xs group-hover:translate-x-0.5 transition-transform">
+                            →
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <GuidesExplorer guides={guides} />
       </div>
