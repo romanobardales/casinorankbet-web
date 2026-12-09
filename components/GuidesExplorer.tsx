@@ -69,14 +69,32 @@ export default function GuidesExplorer({ guides }: Props) {
   const pillClass = (active: boolean) =>
     `px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border cursor-pointer ${
       active
-        ? "bg-emerald-400 text-slate-950 border-emerald-400"
-        : "bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600 hover:text-white"
+        ? "bg-sky-400 text-slate-950 border-sky-300 shadow-sm shadow-sky-500/25"
+        : "bg-[#080d18] text-slate-300 border-white/10 hover:border-white/25 hover:text-white"
     }`;
 
   return (
-    <div>
+    <div className="space-y-6">
       {/* Panel de filtros */}
-      <section className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 mb-8 space-y-4">
+      <section className="surface-card rounded-2xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold text-white">Explorador de guías verificadas</h2>
+            <p className="text-xs text-slate-400">
+              Combina método de pago, juego y bono para ver la guía exacta con calculadora en CLP.
+            </p>
+          </div>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="text-xs text-sky-400 hover:text-sky-300 font-semibold cursor-pointer"
+            >
+              Limpiar filtros ✕
+            </button>
+          )}
+        </div>
+
         {countries.length > 1 && (
           <div>
             <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-2">
@@ -179,64 +197,53 @@ export default function GuidesExplorer({ guides }: Props) {
           </div>
         </div>
 
-        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+        <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-slate-400">
           <span>
-            Mostrando <strong className="text-white">{filteredGuides.length}</strong> de{" "}
-            {guides.length} guías verificadas
+            Mostrando <strong className="font-num text-white">{filteredGuides.length}</strong> de{" "}
+            <span className="font-num">{guides.length}</span> guías
           </span>
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer"
-            >
-              Limpiar filtros ✕
-            </button>
-          )}
         </div>
       </section>
 
       {/* Listado de guías filtradas */}
       {filteredGuides.length === 0 ? (
-        <div className="text-center py-14 bg-slate-900/40 border border-slate-800 rounded-2xl">
+        <div className="surface-card text-center py-14 rounded-2xl">
           <p className="text-slate-300 font-medium mb-3">
             No hay guías disponibles para esa combinación exacta todavía.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="px-4 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm transition cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm transition cursor-pointer"
           >
             Ver todas las guías
           </button>
         </div>
       ) : (
-        <section className="grid gap-4 sm:grid-cols-2">
+        <section className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredGuides.map((guide) => (
             <Link
               key={guide.href}
               href={guide.href}
-              className="group flex flex-col justify-between bg-slate-900 border border-slate-800 hover:border-emerald-500/60 rounded-xl p-5 transition-all"
+              className="surface-card group flex flex-col justify-between rounded-xl p-4 hover:border-sky-400/45 transition-all"
             >
               <div>
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-wider text-emerald-400 font-semibold mb-2.5">
-                  <span>{guide.countryName}</span>
-                  <span className="text-slate-600">·</span>
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-wider text-sky-400 font-semibold mb-2">
                   <span>{guide.paymentName}</span>
                   <span className="text-slate-600">·</span>
                   <span>{guide.gameName}</span>
                 </div>
-                <h2 className="text-lg font-bold text-white group-hover:text-emerald-300 transition-colors leading-snug mb-4">
+                <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-sky-200 transition-colors leading-snug mb-3">
                   {guide.h1_title}
-                </h2>
+                </h3>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-slate-800/70">
-                <span className="text-xs text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-md">
+              <div className="flex items-center justify-between pt-3 border-t border-white/[0.06] text-xs">
+                <span className="text-slate-400 bg-white/[0.04] px-2 py-0.5 rounded-md truncate max-w-[70%]">
                   {guide.bonusName}
                 </span>
-                <span className="text-sm text-emerald-400 font-medium">
-                  Ver guía →
+                <span className="text-sky-400 font-semibold shrink-0 group-hover:translate-x-0.5 transition-transform">
+                  Abrir →
                 </span>
               </div>
             </Link>

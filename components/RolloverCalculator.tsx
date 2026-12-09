@@ -79,11 +79,11 @@ export default function RolloverCalculator({
   return (
     <section
       aria-labelledby="rollover-calc-heading"
-      className="my-10 rounded-2xl border border-emerald-500/30 bg-slate-900/80 p-5 md:p-6 space-y-5"
+      className="surface-card my-10 rounded-2xl border-sky-400/25 p-5 md:p-6 space-y-5"
     >
       <div className="space-y-1">
-        <p className="text-[11px] uppercase tracking-widest text-emerald-400 font-bold">
-          Herramienta exclusiva · Cálculo real en CLP
+        <p className="text-[11px] uppercase tracking-widest text-sky-400 font-bold">
+          Herramienta exclusiva · Simulador en CLP
         </p>
         <h2
           id="rollover-calc-heading"
@@ -112,8 +112,8 @@ export default function RolloverCalculator({
                   onClick={() => setSelectedSlug(offer.casinoSlug)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
                     active
-                      ? "bg-emerald-400 text-slate-950 border-emerald-400"
-                      : "bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600"
+                      ? "bg-sky-400 text-slate-950 border-sky-300 shadow-sm shadow-sky-500/25"
+                      : "bg-[#080d18] text-slate-300 border-white/10 hover:border-white/25"
                   }`}
                 >
                   {offer.casinoName} ({offer.wageringMultiplier}x)
@@ -133,7 +133,10 @@ export default function RolloverCalculator({
             2. Tu depósito en CLP
           </label>
           <span className="text-xs text-slate-400">
-            Mínimo: <strong className="text-slate-200">{formatClp(selectedOffer.minDepositLocal)}</strong>
+            Mínimo:{" "}
+            <strong className="font-num text-slate-200">
+              {formatClp(selectedOffer.minDepositLocal)}
+            </strong>
           </span>
         </div>
 
@@ -143,10 +146,10 @@ export default function RolloverCalculator({
               key={preset}
               type="button"
               onClick={() => setDeposit(preset)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+              className={`font-num px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
                 deposit === preset
-                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-400"
-                  : "bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600"
+                  ? "bg-sky-400/20 text-sky-200 border-sky-400/60"
+                  : "bg-[#080d18] text-slate-300 border-white/10 hover:border-white/25"
               }`}
             >
               {formatClp(preset)}
@@ -161,42 +164,42 @@ export default function RolloverCalculator({
           step={1000}
           value={deposit}
           onChange={(e) => setDeposit(Math.max(0, Number(e.target.value) || 0))}
-          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-base font-bold text-white focus:border-emerald-400 focus:outline-none"
+          className="font-num w-full rounded-xl border border-white/15 bg-[#070b14] px-4 py-2.5 text-base font-bold text-white focus:border-sky-400 focus:outline-none"
         />
       </div>
 
       {!calc.qualifies ? (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs sm:text-sm text-amber-200">
+        <div className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-4 text-xs sm:text-sm text-amber-100">
           El depósito mínimo para activar esta oferta en{" "}
           <strong>{selectedOffer.casinoName}</strong> es de{" "}
-          <strong>{formatClp(selectedOffer.minDepositLocal)}</strong>. Sube el monto para ver el
-          cálculo del bono.
+          <strong className="font-num">{formatClp(selectedOffer.minDepositLocal)}</strong>. Sube el
+          monto para ver el cálculo del bono.
         </div>
       ) : (
         <>
           <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-3.5">
+            <div className="rounded-xl border border-white/[0.08] bg-[#070c17] p-3.5">
               <p className="text-[11px] uppercase tracking-wider text-slate-400">
                 Bono ({selectedOffer.matchPct}%)
               </p>
-              <p className="mt-1 text-lg font-extrabold text-emerald-400">
+              <p className="font-num mt-1 text-lg font-extrabold text-emerald-400">
                 +{formatClp(calc.bonusAmount)}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-3.5">
+            <div className="rounded-xl border border-white/[0.08] bg-[#070c17] p-3.5">
               <p className="text-[11px] uppercase tracking-wider text-slate-400">
                 Saldo total para jugar
               </p>
-              <p className="mt-1 text-lg font-extrabold text-white">
+              <p className="font-num mt-1 text-lg font-extrabold text-white">
                 {formatClp(calc.totalBalance)}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-3.5">
+            <div className="rounded-xl border border-white/[0.08] bg-[#070c17] p-3.5">
               <p className="text-[11px] uppercase tracking-wider text-slate-400">
                 Aporte de {gameName}
               </p>
               <p
-                className={`mt-1 text-lg font-extrabold ${
+                className={`font-num mt-1 text-lg font-extrabold ${
                   calc.gamePct >= 100
                     ? "text-emerald-400"
                     : calc.gamePct > 0
@@ -209,21 +212,23 @@ export default function RolloverCalculator({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-4 space-y-1.5">
+          <div className="rounded-xl border border-white/[0.08] bg-[#070c17] p-4 space-y-1.5">
             {calc.adjustedWagering !== null ? (
               <>
                 <p className="text-xs text-slate-400">
                   Apuesta total ajustada jugando{" "}
                   <strong className="text-slate-200">{gameName}</strong> (rollover{" "}
-                  {selectedOffer.wageringMultiplier}x ÷ {calc.gamePct}%):
+                  <span className="font-num">{selectedOffer.wageringMultiplier}x</span> ÷{" "}
+                  <span className="font-num">{calc.gamePct}%</span>):
                 </p>
-                <p className="text-xl font-black text-white">
+                <p className="font-num text-xl font-black text-white">
                   {formatClp(calc.adjustedWagering)}
                 </p>
                 {calc.gamePct < 100 && (
                   <p className="text-xs text-amber-300">
                     Consejo: en Tragamonedas (100% de aporte) el mismo bono requiere solo{" "}
-                    <strong>{formatClp(calc.baseWagering)}</strong> en apuestas totales.
+                    <strong className="font-num">{formatClp(calc.baseWagering)}</strong> en
+                    apuestas totales.
                   </p>
                 )}
               </>
@@ -234,7 +239,7 @@ export default function RolloverCalculator({
                 </p>
                 <p className="text-xs text-slate-300 leading-relaxed">
                   Si activas el bono, te conviene liberar primero el requisito de{" "}
-                  <strong className="text-white">{formatClp(calc.baseWagering)}</strong> en
+                  <strong className="font-num text-white">{formatClp(calc.baseWagering)}</strong> en
                   Tragamonedas (100% aporte) y luego pasar a {gameName}.
                 </p>
               </>
@@ -252,7 +257,7 @@ export default function RolloverCalculator({
           href={ctaHref}
           target="_blank"
           rel="nofollow sponsored noopener noreferrer"
-          className="inline-flex items-center justify-center rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm px-5 py-3 transition-colors shrink-0 text-center"
+          className="cta-primary inline-flex items-center justify-center rounded-xl text-sm px-5 py-3 shrink-0 text-center"
         >
           Activar bono en {selectedOffer.casinoName} →
         </a>

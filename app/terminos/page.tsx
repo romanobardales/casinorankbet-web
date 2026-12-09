@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function TerminosPage() {
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 py-12 px-4">
+    <main className="min-h-screen py-12 px-4">
       <article className="max-w-3xl mx-auto space-y-6">
         <header>
           <p className="text-xs uppercase tracking-widest text-emerald-400 font-semibold mb-2">

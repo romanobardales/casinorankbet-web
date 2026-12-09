@@ -14,10 +14,17 @@ import {
   unwrapRelation,
 } from "@/lib/site";
 import { formatCLP, getEnrichedCasinosForGuide } from "@/lib/casinos";
+import {
+  CasinoAvatar,
+  PaymentBadge,
+  ScorePill,
+  TrustStrip,
+} from "@/components/BrandBadges";
 import RelatedGuides from "@/components/RelatedGuides";
 import RolloverCalculator, {
   type CalculatorOfferOption,
 } from "@/components/RolloverCalculator";
+import StickyMobileCta from "@/components/StickyMobileCta";
 import JsonLd from "@/components/JsonLd";
 
 type PageProps = {
@@ -140,7 +147,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const hreflang = getCountryHreflang(page.country.slug);
   const ogLocale = getCountryOgLocale(page.country.slug);
 
-  // Regla P0-6 / Sección 2.6: aplicar noindex automático si sin-deposito no tiene ofertas activas verificadas
   const isEmptyNoDeposit =
     page.bonus.slug === "sin-deposito" && casinoData.exactBonusOfferCount === 0;
 
@@ -201,11 +207,11 @@ function buildFaqItems(
     },
     {
       question: `¿Cómo aporta ${page.game.name} al rollover de un bono de casino?`,
-      answer: `Cada juego contribuye en un porcentaje distinto al requisito de apuesta: las tragamonedas suelen aportar 100%, mientras que juegos rápidos o en vivo (como Aviator, Plinko o Ruleta en Vivo) pueden aportar entre 0% y 10%. Usa la calculadora de esta página para ver el monto exacto en CLP antes de activar el bono.`,
+      answer: `Cada juego contribuye en un porcentaje distinto al requisito de apuesta: las tragamonedas suelen aportar 100%, mientras que juegos rápidos o en vivo (como Aviator, Mines, Spaceman, Plinko o Ruleta en Vivo) pueden aportar entre 0% y 10%. Usa la calculadora de esta página para ver el monto exacto en CLP antes de activar el bono.`,
     },
     {
       question: `¿Los casinos analizados tienen licencia chilena?`,
-      answer: `Mientras el marco regulatorio de plataformas online continúa en trámite legislativo en Chile, ningún operador cuenta con licencia local chilena. Solo comparamos operadores internacionales con licencias extranjeras verificables (como MGA o Curaçao GCB) y políticas de juego responsable (+18).`,
+      answer: `Mientras el marco regulatorio de plataformas online continúa en trámite legislativo en Chile, ningún operador cuenta con licencia local chilena. Solo comparamos operadores internacionales con licencias extranjeras verificables (como MGA, Curaçao GCB o EMTA) y políticas de juego responsable (+18).`,
     },
   ];
 }
@@ -239,6 +245,7 @@ async function SeoArticle({ params }: PageProps) {
     page.bonus.slug === "sin-deposito" && casinoData.exactBonusOfferCount === 0;
 
   const topCasinos = casinoData.casinos.slice(0, 3);
+  const winnerCasino = topCasinos[0] ?? null;
   const calculatorOffers: CalculatorOfferOption[] = topCasinos
     .filter((c) => c.offer !== null)
     .map((c) => ({
@@ -302,7 +309,7 @@ async function SeoArticle({ params }: PageProps) {
   ];
 
   return (
-    <article className="max-w-3xl mx-auto overflow-x-clip">
+    <article className="max-w-4xl mx-auto overflow-x-clip pb-20 sm:pb-0">
       <JsonLd data={structuredData} />
 
       <nav
@@ -311,13 +318,13 @@ async function SeoArticle({ params }: PageProps) {
       >
         <ol className="flex flex-wrap items-center gap-1.5 text-slate-400">
           <li>
-            <Link href="/" className="hover:text-emerald-400 transition">
+            <Link href="/" className="hover:text-white transition">
               Inicio
             </Link>
           </li>
           <li aria-hidden="true" className="text-slate-600">/</li>
           <li>
-            <Link href={countryHubPath} className="hover:text-emerald-400 transition">
+            <Link href={countryHubPath} className="hover:text-white transition">
               {page.country.name}
             </Link>
           </li>
@@ -325,7 +332,7 @@ async function SeoArticle({ params }: PageProps) {
           <li>
             <Link
               href={paymentHubPath}
-              className="text-emerald-400 font-semibold hover:text-emerald-300 transition"
+              className="text-sky-400 font-semibold hover:text-sky-300 transition"
             >
               {page.payment.name}
             </Link>
@@ -333,41 +340,52 @@ async function SeoArticle({ params }: PageProps) {
           <li aria-hidden="true" className="text-slate-600">/</li>
           <li className="text-slate-300">{page.game.name}</li>
         </ol>
-        <Link
-          href="/"
-          className="text-slate-400 hover:text-emerald-400 transition shrink-0"
-        >
+        <Link href="/" className="text-slate-400 hover:text-white transition shrink-0">
           ← Todas las guías
         </Link>
       </nav>
 
-      <header className="mb-7 space-y-3">
-        <h1 className="text-3xl md:text-4xl font-extrabold text-white leading-tight">
+      <header className="mb-7 space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <PaymentBadge slug={page.payment.slug} name={page.payment.name} href={paymentHubPath} />
+          <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-slate-300">
+            {page.game.name}
+          </span>
+          <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-slate-400">
+            {page.bonus.name}
+          </span>
+        </div>
+
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight">
           {page.h1_title}
         </h1>
-        <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
+
+        <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-3xl">
           Comparativa verificada en pesos chilenos (CLP) con ruta real{" "}
           <strong className="text-slate-200">Depósito → Retiro</strong> para{" "}
-          <strong className="text-slate-200">{page.payment.name}</strong> y condiciones de rollover
-          aplicables a <strong className="text-slate-200">{page.game.name}</strong>.
+          <strong className="text-slate-200">{page.payment.name}</strong> y condiciones reales de
+          rollover en <strong className="text-slate-200">{page.game.name}</strong>.
         </p>
+
+        <TrustStrip />
       </header>
 
       {isEmptyNoDeposit && (
-        <aside className="mb-7 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 space-y-2">
+        <aside className="mb-7 rounded-2xl border border-amber-400/35 bg-amber-400/10 p-5 space-y-2">
           <p className="text-xs uppercase tracking-wider font-bold text-amber-300">
             Actualización honesta de disponibilidad en {page.country.name}
           </p>
           <p className="text-sm text-amber-100 leading-relaxed">
             Actualmente <strong>no existen bonos sin depósito activos</strong> con retiro verificado
-            para {page.payment.name} en operadores internacionales con licencia auditable. Para no
-            hacerte perder tiempo en ofertas inexistentes, debajo mostramos las{" "}
+            para {page.payment.name} en operadores internacionales con licencia auditable. Debajo te
+            mostramos las{" "}
             <strong>alternativas reales con menor depósito mínimo (desde {minDepositLabel})</strong>{" "}
             y retiro comprobado en Chile.
           </p>
         </aside>
       )}
 
+      {/* Comparativa de operadores */}
       <section aria-label="Comparativa de operadores recomendados" className="space-y-4 mb-10">
         {topCasinos.map((casino, index) => {
           const isTop = index === 0;
@@ -384,78 +402,84 @@ async function SeoArticle({ params }: PageProps) {
           return (
             <div
               key={casino.slug}
-              className={`relative rounded-2xl p-5 md:p-6 transition-all border ${
-                isTop
-                  ? "bg-slate-900/95 border-emerald-500/60 shadow-lg shadow-emerald-950/30"
-                  : "bg-slate-900/70 border-slate-800 hover:border-slate-700"
+              className={`relative rounded-2xl p-5 md:p-6 transition-all ${
+                isTop ? "surface-card-featured" : "surface-card"
               }`}
             >
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 {isTop ? (
-                  <span className="inline-block px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-950 bg-emerald-400 rounded-full">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-950 bg-amber-400 rounded-full">
                     ★ #1 Mejor opción con {page.payment.name}
                   </span>
                 ) : (
-                  <span className="inline-block px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-slate-300 bg-slate-800 rounded-full">
+                  <span className="inline-block px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-slate-300 bg-white/[0.06] border border-white/10 rounded-full">
                     Top #{index + 1} verificado
                   </span>
                 )}
 
-                <Link
-                  href="/metodologia"
-                  title="Ver metodología del CasinoRank Score"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:border-amber-400 transition"
-                >
-                  <span>Score</span>
-                  <span className="text-white">{casino.casinoRankScore.toFixed(1)}/10</span>
-                </Link>
+                <ScorePill score={casino.casinoRankScore} />
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
-                <div className="space-y-3 flex-1 min-w-0">
-                  <div className="space-y-1">
-                    <h2 className="text-xl font-bold text-white">
-                      {index + 1}. {casino.name}
-                    </h2>
-                    <p className="text-[11px] text-slate-400">
-                      Licencia extranjera: <span className="text-slate-300">{licenseLabel}</span>
-                    </p>
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-5">
+                <div className="space-y-3.5 flex-1 min-w-0">
+                  <div className="flex items-center gap-3.5">
+                    <CasinoAvatar slug={casino.slug} name={casino.name} size="md" />
+                    <div className="min-w-0">
+                      <h2 className="text-xl font-extrabold text-white leading-tight">
+                        <Link
+                          href={`/casinos/${casino.slug}`}
+                          className="hover:text-sky-300 transition"
+                        >
+                          {index + 1}. {casino.name}
+                        </Link>
+                      </h2>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        Licencia extranjera:{" "}
+                        <span className="text-slate-300">{licenseLabel}</span>
+                      </p>
+                    </div>
                   </div>
 
-                  <p className="text-base font-semibold text-emerald-300 leading-snug">
+                  <p className="text-base font-bold text-white leading-snug">
                     {casino.bonusText}
                   </p>
 
                   {casino.offer && (
-                    <div className="flex flex-wrap gap-2 text-[11px] text-slate-300">
-                      <span className="rounded-md bg-slate-800/90 border border-slate-700/80 px-2.5 py-1">
-                        Rollover: <strong className="text-white">{casino.offer.wageringMultiplier}x</strong>
+                    <div className="flex flex-wrap gap-2 text-xs text-slate-300">
+                      <span className="rounded-lg bg-[#080d18] border border-white/10 px-2.5 py-1">
+                        Rollover:{" "}
+                        <strong className="font-num text-white">
+                          {casino.offer.wageringMultiplier}x
+                        </strong>
                       </span>
-                      <span className="rounded-md bg-slate-800/90 border border-slate-700/80 px-2.5 py-1">
+                      <span className="rounded-lg bg-[#080d18] border border-white/10 px-2.5 py-1">
                         Depósito mín.:{" "}
-                        <strong className="text-white">
+                        <strong className="font-num text-white">
                           {formatCLP(casino.offer.minDepositLocal)}
                         </strong>
                       </span>
                       {casino.offer.validDays && (
-                        <span className="rounded-md bg-slate-800/90 border border-slate-700/80 px-2.5 py-1">
-                          Plazo: <strong className="text-white">{casino.offer.validDays} días</strong>
+                        <span className="rounded-lg bg-[#080d18] border border-white/10 px-2.5 py-1">
+                          Plazo:{" "}
+                          <strong className="font-num text-white">
+                            {casino.offer.validDays} días
+                          </strong>
                         </span>
                       )}
                     </div>
                   )}
 
                   {/* P1-1: Bloque Ruta Depósito -> Retiro en CLP */}
-                  <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-1.5 text-xs">
-                    <p className="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">
+                  <div className="rounded-xl border border-white/[0.08] bg-[#070c17] p-3.5 space-y-2 text-xs">
+                    <p className="text-[11px] uppercase tracking-wider text-sky-400 font-bold">
                       Ruta Depósito → Retiro ({page.payment.name})
                     </p>
                     {casino.paymentRoute ? (
                       <>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-slate-300">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-slate-300">
                           <div>
                             <span className="text-slate-500 block text-[11px]">Depósito mín.</span>
-                            <strong className="text-white">
+                            <strong className="font-num text-white">
                               {formatCLP(casino.paymentRoute.minDepositLocal)}
                             </strong>
                           </div>
@@ -471,13 +495,13 @@ async function SeoArticle({ params }: PageProps) {
                               }
                             >
                               {casino.paymentRoute.supportsWithdrawal
-                                ? "Sí (directo)"
-                                : "No → Transferencia / CuentaRUT"}
+                                ? "✓ Sí (directo)"
+                                : "Transferencia / CuentaRUT"}
                             </strong>
                           </div>
                           <div>
                             <span className="text-slate-500 block text-[11px]">Plazo retiro</span>
-                            <strong className="text-white">
+                            <strong className="font-num text-white">
                               {casino.paymentRoute.withdrawalEtaHours
                                 ? `~${casino.paymentRoute.withdrawalEtaHours}h`
                                 : "1–24h"}
@@ -485,7 +509,7 @@ async function SeoArticle({ params }: PageProps) {
                           </div>
                         </div>
                         {casino.paymentRoute.notes && (
-                          <p className="text-[11px] text-slate-400 pt-1 leading-relaxed">
+                          <p className="text-[11px] text-slate-400 pt-1 leading-relaxed border-t border-white/[0.05]">
                             {casino.paymentRoute.notes}
                           </p>
                         )}
@@ -502,7 +526,7 @@ async function SeoArticle({ params }: PageProps) {
                     {casino.highlights.map((tag) => (
                       <span
                         key={tag}
-                        className="text-[11px] text-slate-300 bg-slate-800/70 border border-slate-700/60 px-2 py-0.5 rounded-md"
+                        className="text-[11px] text-slate-300 bg-white/[0.04] border border-white/[0.07] px-2 py-0.5 rounded-md"
                       >
                         ✓ {tag}
                       </span>
@@ -510,18 +534,24 @@ async function SeoArticle({ params }: PageProps) {
                   </div>
                 </div>
 
-                <div className="flex flex-col items-stretch sm:items-end gap-2 shrink-0 sm:w-48">
+                <div className="flex flex-col items-stretch md:items-end gap-2 shrink-0 md:w-52">
                   <a
                     href={outHref}
                     target="_blank"
                     rel="nofollow sponsored noopener noreferrer"
-                    className="inline-flex items-center justify-center bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm px-5 py-3.5 rounded-xl transition-colors text-center shadow-md shadow-emerald-950/40"
+                    className="cta-primary inline-flex items-center justify-center text-sm px-5 py-3.5 rounded-xl text-center"
                   >
                     {isTop ? `Jugar con ${page.payment.name} →` : "Ir a la oferta →"}
                   </a>
-                  <span className="text-[11px] text-slate-500 text-center sm:text-right leading-tight">
-                    +18 · Aplican T&amp;C · Enlace comercial
-                  </span>
+                  <div className="flex items-center justify-between md:justify-end gap-3 text-[11px] text-slate-500">
+                    <span>+18 · Aplican T&amp;C</span>
+                    <Link
+                      href={`/casinos/${casino.slug}`}
+                      className="text-sky-400 hover:text-sky-300 font-semibold"
+                    >
+                      Reseña →
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
@@ -534,7 +564,7 @@ async function SeoArticle({ params }: PageProps) {
           </span>
           <Link
             href="/metodologia"
-            className="text-emerald-400 hover:text-emerald-300 font-medium"
+            className="text-sky-400 hover:text-sky-300 font-medium"
           >
             Ver metodología del Score →
           </Link>
@@ -552,28 +582,29 @@ async function SeoArticle({ params }: PageProps) {
         />
       )}
 
+      {/* Contenido editorial */}
       <div
-        className="text-slate-300 break-words [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-8 [&_h2]:mb-3 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-emerald-300 [&_h3]:mt-6 [&_h3]:mb-2 [&_p]:mb-4 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_li]:mb-2 [&_strong]:text-white [&_table]:block [&_table]:overflow-x-auto [&_table]:max-w-full"
+        className="surface-card rounded-2xl p-6 md:p-8 text-slate-300 break-words [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-white [&_h2]:mt-7 [&_h2:first-child]:mt-0 [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-sky-300 [&_h3]:mt-6 [&_h3]:mb-2 [&_p]:mb-4 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-4 [&_li]:mb-2 [&_strong]:text-white [&_table]:block [&_table]:overflow-x-auto [&_table]:max-w-full"
         dangerouslySetInnerHTML={{ __html: page.body_html }}
       />
 
       {/* P1-6: Preguntas frecuentes visibles sincronizadas con FAQPage JSON-LD */}
       <section
         aria-labelledby="guide-faq-heading"
-        className="mt-12 pt-8 border-t border-slate-800 space-y-4"
+        className="mt-12 pt-8 border-t border-white/[0.08] space-y-4"
       >
-        <h2 id="guide-faq-heading" className="text-2xl font-bold text-white">
+        <h2 id="guide-faq-heading" className="text-2xl font-extrabold text-white">
           Preguntas frecuentes sobre {page.game.name} con {page.payment.name}
         </h2>
         <div className="space-y-3">
           {faqs.map((faq) => (
             <details
               key={faq.question}
-              className="group rounded-xl border border-slate-800 bg-slate-900/60 p-4"
+              className="surface-card group rounded-xl p-4"
             >
               <summary className="cursor-pointer list-none font-semibold text-sm sm:text-base text-white flex items-center justify-between gap-3">
                 <span>{faq.question}</span>
-                <span className="text-emerald-400 text-lg leading-none group-open:rotate-45 transition-transform">
+                <span className="text-sky-400 text-lg leading-none group-open:rotate-45 transition-transform">
                   +
                 </span>
               </summary>
@@ -591,16 +622,27 @@ async function SeoArticle({ params }: PageProps) {
         gameName={page.game.name}
         bonusSlug={page.bonus.slug}
       />
+
+      {winnerCasino && (
+        <StickyMobileCta
+          casinoSlug={winnerCasino.slug}
+          casinoName={winnerCasino.name}
+          score={winnerCasino.casinoRankScore}
+          headline={winnerCasino.bonusText}
+          ctaLabel={`Jugar ${page.payment.name} →`}
+          canonicalPath={canonicalPath}
+        />
+      )}
     </article>
   );
 }
 
 export default function DynamicSeoPage({ params }: PageProps) {
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 py-10 md:py-12 px-4">
+    <main className="min-h-screen py-10 md:py-12 px-4">
       <Suspense
         fallback={
-          <div className="max-w-3xl mx-auto text-slate-400">Cargando guía...</div>
+          <div className="max-w-4xl mx-auto text-slate-400">Cargando guía...</div>
         }
       >
         <SeoArticle params={params} />

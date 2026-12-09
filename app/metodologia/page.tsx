@@ -49,7 +49,7 @@ const WEIGHTS = [
 
 export default function MetodologiaPage() {
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 py-12 px-4">
+    <main className="min-h-screen py-12 px-4">
       <article className="max-w-3xl mx-auto space-y-8">
         <header className="space-y-3">
           <p className="text-xs uppercase tracking-widest text-emerald-400 font-semibold">

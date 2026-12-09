@@ -10,6 +10,11 @@ import {
   getAllCasinoProfiles,
   parseCompareSlug,
 } from "@/lib/casinos";
+import {
+  CasinoAvatar,
+  ScorePill,
+  TrustStrip,
+} from "@/components/BrandBadges";
 import JsonLd from "@/components/JsonLd";
 
 type PageProps = {
@@ -200,48 +205,52 @@ async function CompareContent({ params }: PageProps) {
     <article className="max-w-4xl mx-auto space-y-10 overflow-x-clip">
       <JsonLd data={structuredData} />
 
-      <nav aria-label="Ruta de navegación" className="text-xs text-slate-400 flex flex-wrap items-center gap-1.5">
-        <Link href="/" className="hover:text-emerald-400 transition">
+      <nav
+        aria-label="Ruta de navegación"
+        className="text-xs text-slate-400 flex flex-wrap items-center gap-1.5"
+      >
+        <Link href="/" className="hover:text-white transition">
           Inicio
         </Link>
         <span className="text-slate-600">/</span>
-        <Link href="/casinos" className="hover:text-emerald-400 transition">
+        <Link href="/casinos" className="hover:text-white transition">
           Reseñas
         </Link>
         <span className="text-slate-600">/</span>
-        <span className="text-emerald-400 font-semibold">
+        <span className="text-sky-400 font-semibold">
           {left.name} vs {right.name}
         </span>
       </nav>
 
-      <header className="space-y-3">
-        <p className="text-xs uppercase tracking-widest text-emerald-400 font-semibold">
+      <header className="space-y-4">
+        <p className="text-xs uppercase tracking-widest text-sky-400 font-semibold">
           Comparativa directa · Chile (CLP)
         </p>
-        <h1 className="text-3xl md:text-4xl font-extrabold text-white leading-tight">
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight">
           {left.name} vs {right.name}: ¿Cuál conviene más en Chile?
         </h1>
         <p className="text-slate-400 text-base leading-relaxed">
           Comparamos ambos operadores con datos objetivos en pesos chilenos (CLP): velocidad de
           retiro, compatibilidad bancaria local, rollover y licencia extranjera verificable.
         </p>
+        <TrustStrip />
       </header>
 
       {/* Veredicto rápido */}
-      <section className="rounded-2xl border border-emerald-500/40 bg-emerald-500/5 p-5 space-y-3">
-        <p className="text-xs uppercase tracking-wider font-bold text-emerald-400">
+      <section className="surface-card rounded-2xl border-amber-400/25 p-5 space-y-3">
+        <p className="text-xs uppercase tracking-wider font-bold text-amber-300">
           Veredicto rápido CasinoRankBet
         </p>
         <div className="grid gap-3 grid-cols-1 sm:grid-cols-3 text-xs">
-          <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+          <div className="rounded-xl bg-[#070c17] border border-white/[0.08] p-3">
             <span className="text-slate-400 block">Mejor nota global</span>
             <strong className="text-white text-sm">{overallWinner.name}</strong>
           </div>
-          <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+          <div className="rounded-xl bg-[#070c17] border border-white/[0.08] p-3">
             <span className="text-slate-400 block">Retiros más rápidos</span>
             <strong className="text-white text-sm">{withdrawalWinner}</strong>
           </div>
-          <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+          <div className="rounded-xl bg-[#070c17] border border-white/[0.08] p-3">
             <span className="text-slate-400 block">Mejores pagos CLP / Bono</span>
             <strong className="text-white text-sm">
               {paymentsWinner} / {bonusWinner}
@@ -261,30 +270,30 @@ async function CompareContent({ params }: PageProps) {
           return (
             <div
               key={casino.slug}
-              className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
-                isWinner
-                  ? "bg-slate-900/95 border-emerald-500/60 shadow-lg shadow-emerald-950/30"
-                  : "bg-slate-900/75 border-slate-800"
+              className={`rounded-2xl p-5 flex flex-col justify-between gap-5 ${
+                isWinner ? "surface-card-featured" : "surface-card"
               }`}
             >
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`text-[11px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full ${
+                    className={`text-[11px] uppercase tracking-wider font-black px-2.5 py-0.5 rounded-full ${
                       isWinner
-                        ? "bg-emerald-400 text-slate-950"
-                        : "bg-slate-800 text-slate-300"
+                        ? "bg-amber-400 text-slate-950"
+                        : "bg-white/[0.07] text-slate-300"
                     }`}
                   >
                     {isWinner ? "★ Ganador Score" : "Alternativa verificada"}
                   </span>
-                  <span className="text-xs font-extrabold text-amber-300">
-                    {casino.casinoRankScore.toFixed(1)}/10
-                  </span>
+                  <ScorePill score={casino.casinoRankScore} />
                 </div>
 
-                <h2 className="text-2xl font-extrabold text-white">{casino.name}</h2>
-                <p className="text-sm font-semibold text-emerald-300">{casino.bonusText}</p>
+                <div className="flex items-center gap-3">
+                  <CasinoAvatar slug={casino.slug} name={casino.name} size="md" />
+                  <h2 className="text-2xl font-extrabold text-white">{casino.name}</h2>
+                </div>
+
+                <p className="text-sm font-bold text-slate-100">{casino.bonusText}</p>
                 <ul className="space-y-1.5 text-xs text-slate-300 pt-1">
                   {casino.pros.slice(0, 3).map((pro) => (
                     <li key={pro} className="flex items-start gap-1.5">
@@ -300,7 +309,7 @@ async function CompareContent({ params }: PageProps) {
                   href={outHref}
                   target="_blank"
                   rel="nofollow sponsored noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm px-5 py-3 transition text-center"
+                  className="cta-primary w-full inline-flex items-center justify-center rounded-xl text-sm px-5 py-3 text-center"
                 >
                   Ir a {casino.name} →
                 </a>
@@ -308,7 +317,7 @@ async function CompareContent({ params }: PageProps) {
                   <span>+18 · Aplican T&amp;C</span>
                   <Link
                     href={`/casinos/${casino.slug}`}
-                    className="text-emerald-400 hover:text-emerald-300 font-medium"
+                    className="text-sky-400 hover:text-sky-300 font-semibold"
                   >
                     Ver reseña →
                   </Link>
@@ -321,24 +330,24 @@ async function CompareContent({ params }: PageProps) {
 
       {/* Tabla comparativa responsive */}
       <section aria-labelledby="compare-table-heading" className="space-y-3">
-        <h2 id="compare-table-heading" className="text-2xl font-bold text-white">
+        <h2 id="compare-table-heading" className="text-2xl font-extrabold text-white">
           Tabla comparativa en detalle
         </h2>
-        <div className="overflow-x-auto rounded-2xl border border-slate-800">
+        <div className="surface-card overflow-x-auto rounded-2xl">
           <table className="w-full text-left text-xs sm:text-sm border-collapse">
-            <thead className="bg-slate-900 text-slate-300 border-b border-slate-800">
+            <thead className="bg-[#070c17] text-slate-300 border-b border-white/[0.08]">
               <tr>
-                <th className="py-3 px-4 font-semibold">Criterio</th>
-                <th className="py-3 px-4 font-bold text-white">{left.name}</th>
-                <th className="py-3 px-4 font-bold text-white">{right.name}</th>
+                <th className="py-3.5 px-4 font-semibold">Criterio</th>
+                <th className="py-3.5 px-4 font-extrabold text-white">{left.name}</th>
+                <th className="py-3.5 px-4 font-extrabold text-white">{right.name}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80 bg-slate-950/60">
+            <tbody className="divide-y divide-white/[0.06]">
               {rows.map((row) => (
-                <tr key={row.label}>
-                  <td className="py-3 px-4 font-medium text-slate-400">{row.label}</td>
-                  <td className="py-3 px-4 text-slate-200">{row.left}</td>
-                  <td className="py-3 px-4 text-slate-200">{row.right}</td>
+                <tr key={row.label} className="hover:bg-white/[0.02] transition-colors">
+                  <td className="py-3.5 px-4 font-medium text-slate-400">{row.label}</td>
+                  <td className="font-num py-3.5 px-4 text-slate-200">{row.left}</td>
+                  <td className="font-num py-3.5 px-4 text-slate-200">{row.right}</td>
                 </tr>
               ))}
             </tbody>
@@ -347,18 +356,18 @@ async function CompareContent({ params }: PageProps) {
       </section>
 
       {/* FAQs */}
-      <section aria-labelledby="compare-faq-heading" className="space-y-3 pt-4 border-t border-slate-800">
-        <h2 id="compare-faq-heading" className="text-xl font-bold text-white">
+      <section
+        aria-labelledby="compare-faq-heading"
+        className="space-y-3 pt-4 border-t border-white/[0.08]"
+      >
+        <h2 id="compare-faq-heading" className="text-xl font-extrabold text-white">
           Preguntas frecuentes: {left.name} vs {right.name}
         </h2>
         {faqs.map((faq) => (
-          <details
-            key={faq.question}
-            className="group rounded-xl border border-slate-800 bg-slate-900/60 p-4"
-          >
+          <details key={faq.question} className="surface-card group rounded-xl p-4">
             <summary className="cursor-pointer list-none font-semibold text-sm text-white flex items-center justify-between gap-3">
               <span>{faq.question}</span>
-              <span className="text-emerald-400 text-lg leading-none group-open:rotate-45 transition-transform">
+              <span className="text-sky-400 text-lg leading-none group-open:rotate-45 transition-transform">
                 +
               </span>
             </summary>
@@ -368,16 +377,19 @@ async function CompareContent({ params }: PageProps) {
       </section>
 
       {others.length > 0 && (
-        <section className="pt-4 border-t border-slate-800 space-y-3">
+        <section className="pt-4 border-t border-white/[0.08] space-y-3">
           <h2 className="text-lg font-bold text-white">Otras reseñas en Chile</h2>
           <div className="flex flex-wrap gap-2">
             {others.map((other) => (
               <Link
                 key={other.slug}
                 href={`/casinos/${other.slug}`}
-                className="rounded-lg border border-slate-800 bg-slate-900 hover:border-emerald-500/60 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:text-emerald-300 transition"
+                className="surface-card rounded-xl hover:border-sky-400/50 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:text-white transition inline-flex items-center gap-2"
               >
-                Reseña {other.name} ({other.casinoRankScore.toFixed(1)}/10) →
+                <CasinoAvatar slug={other.slug} name={other.name} size="sm" />
+                <span>
+                  {other.name} ({other.casinoRankScore.toFixed(1)}/10) →
+                </span>
               </Link>
             ))}
           </div>
@@ -389,7 +401,7 @@ async function CompareContent({ params }: PageProps) {
 
 export default function CompareCasinosPage({ params }: PageProps) {
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 py-10 md:py-12 px-4">
+    <main className="min-h-screen py-10 md:py-12 px-4">
       <Suspense
         fallback={
           <div className="max-w-4xl mx-auto text-slate-400">Cargando comparativa...</div>

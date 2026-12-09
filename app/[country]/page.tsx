@@ -14,6 +14,12 @@ import {
   unwrapRelation,
 } from "@/lib/site";
 import { formatCLP, getEnrichedCasinosForGuide } from "@/lib/casinos";
+import {
+  CasinoAvatar,
+  PaymentBadge,
+  ScorePill,
+  TrustStrip,
+} from "@/components/BrandBadges";
 import JsonLd from "@/components/JsonLd";
 
 type PageProps = {
@@ -118,7 +124,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const hreflang = getCountryHreflang(hub.country.slug);
   const ogLocale = getCountryOgLocale(hub.country.slug);
   const title = `Mejores Casinos Online en ${hub.country.name} (CLP) | ${SITE_NAME}`;
-  const description = `Ranking cuantitativo de casinos online en ${hub.country.name}. Compara depósitos con WebPay, CuentaRUT y USDT, tiempos reales de retiro en CLP y rollover verificado.`;
+  const description = `Ranking cuantitativo de casinos online en ${hub.country.name}. Compara depósitos con WebPay, CuentaRUT, MACH, Tenpo, Khipu y USDT, tiempos reales de retiro en CLP y rollover verificado.`;
 
   return {
     title,
@@ -168,50 +174,50 @@ async function CountryHubContent({ params }: PageProps) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-10">
+    <div className="max-w-5xl mx-auto space-y-10">
       <JsonLd data={breadcrumbJsonLd} />
 
-      <header className="space-y-3">
+      <header className="space-y-4">
         <nav aria-label="Ruta de navegación" className="text-xs text-slate-400">
-          <Link href="/" className="hover:text-emerald-400 transition">
+          <Link href="/" className="hover:text-white transition">
             Inicio
           </Link>{" "}
           <span className="text-slate-600">/</span>{" "}
-          <span className="text-emerald-400 font-semibold">{hub.country.name}</span>
+          <span className="text-sky-400 font-semibold">{hub.country.name}</span>
         </nav>
-        <h1 className="text-3xl md:text-4xl font-extrabold text-white leading-tight">
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight">
           Mejores Casinos Online en {hub.country.name} (CLP)
         </h1>
-        <p className="text-slate-400 text-base leading-relaxed">
+        <p className="text-slate-400 text-base leading-relaxed max-w-3xl">
           Compara operadores internacionales verificados que aceptan jugadores de{" "}
           {hub.country.name}, evaluados por velocidad de retiro, pagos locales (WebPay, CuentaRUT,
-          USDT) y condiciones transparentes de bonos.
+          MACH, Tenpo, Khipu, USDT) y condiciones transparentes de bonos.
         </p>
+        <TrustStrip />
       </header>
 
       <section aria-labelledby="hub-payments-heading" className="space-y-4">
-        <h2 id="hub-payments-heading" className="text-xl font-bold text-white">
+        <h2 id="hub-payments-heading" className="text-xl font-extrabold text-white">
           Explora por método de pago en {hub.country.name}
         </h2>
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+        <div className="grid gap-3.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {hub.payments.map((payment) => (
             <Link
               key={payment.slug}
               href={buildCanonicalPath(hub.country.slug, payment.slug)}
-              className="group rounded-2xl border border-slate-800 bg-slate-900/70 hover:border-emerald-500/60 p-5 transition flex flex-col justify-between gap-3"
+              className="surface-card group rounded-2xl hover:border-sky-400/45 p-5 transition flex flex-col justify-between gap-3"
             >
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-emerald-400 font-bold mb-1">
-                  Hub de pago · CLP
-                </p>
-                <h3 className="text-lg font-extrabold text-white group-hover:text-emerald-300 transition">
+              <div className="space-y-2.5">
+                <PaymentBadge slug={payment.slug} name={payment.name} />
+                <h3 className="text-lg font-extrabold text-white group-hover:text-sky-200 transition">
                   Casinos con {payment.name}
                 </h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  {payment.guideCount} guías verificadas de juegos y bonos.
+                <p className="text-xs text-slate-400">
+                  <span className="font-num text-slate-200 font-semibold">{payment.guideCount}</span>{" "}
+                  guías verificadas de juegos y bonos.
                 </p>
               </div>
-              <span className="text-xs font-semibold text-emerald-400">
+              <span className="text-xs font-semibold text-sky-400">
                 Ver comparativa {payment.name} →
               </span>
             </Link>
@@ -221,60 +227,80 @@ async function CountryHubContent({ params }: PageProps) {
 
       <section aria-labelledby="hub-top-casinos" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="hub-top-casinos" className="text-2xl font-bold text-white">
+          <h2 id="hub-top-casinos" className="text-2xl font-extrabold text-white">
             Ranking CasinoRank Score en {hub.country.name}
           </h2>
           <Link
             href="/metodologia"
-            className="text-xs text-emerald-400 hover:text-emerald-300 font-medium"
+            className="text-xs text-sky-400 hover:text-sky-300 font-medium"
           >
             Ver metodología →
           </Link>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {casinoData.casinos.map((casino, index) => {
             const outHref = `/out/${casino.slug}?from=${encodeURIComponent(canonicalPath)}&slot=hub_country_${index + 1}`;
             return (
               <div
                 key={casino.slug}
-                className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+                className={`rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-5 ${
+                  index === 0 ? "surface-card-featured" : "surface-card"
+                }`}
               >
-                <div className="space-y-2 flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h3 className="text-lg font-bold text-white">
-                      {index + 1}. {casino.name}
-                    </h3>
-                    <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                      Score {casino.casinoRankScore.toFixed(1)}/10
-                    </span>
-                    {casino.licenseAuthority && (
-                      <span className="text-[11px] text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded">
-                        {casino.licenseAuthority}
-                      </span>
+                <div className="flex items-start gap-3.5 flex-1 min-w-0">
+                  <CasinoAvatar slug={casino.slug} name={casino.name} size="md" />
+                  <div className="space-y-1.5 flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-lg font-extrabold text-white">
+                        <Link
+                          href={`/casinos/${casino.slug}`}
+                          className="hover:text-sky-300 transition"
+                        >
+                          {index + 1}. {casino.name}
+                        </Link>
+                      </h3>
+                      <ScorePill score={casino.casinoRankScore} />
+                      {casino.licenseAuthority && (
+                        <span className="text-[11px] text-slate-400 bg-white/[0.04] border border-white/[0.08] px-2 py-0.5 rounded">
+                          {casino.licenseAuthority}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm font-bold text-slate-100">{casino.bonusText}</p>
+                    {casino.offer && (
+                      <p className="text-xs text-slate-400">
+                        Depósito mín.{" "}
+                        <strong className="font-num text-slate-200">
+                          {formatCLP(casino.offer.minDepositLocal)}
+                        </strong>{" "}
+                        · Rollover{" "}
+                        <strong className="font-num text-slate-200">
+                          {casino.offer.wageringMultiplier}x
+                        </strong>
+                      </p>
                     )}
                   </div>
-                  <p className="text-sm font-semibold text-emerald-300">{casino.bonusText}</p>
-                  {casino.offer && (
-                    <p className="text-xs text-slate-400">
-                      Depósito mín. {formatCLP(casino.offer.minDepositLocal)} · Rollover{" "}
-                      {casino.offer.wageringMultiplier}x
-                    </p>
-                  )}
                 </div>
 
-                <div className="flex flex-col items-stretch sm:items-end gap-1.5 shrink-0">
+                <div className="flex flex-col items-stretch md:items-end gap-1.5 shrink-0 md:w-48">
                   <a
                     href={outHref}
                     target="_blank"
                     rel="nofollow sponsored noopener noreferrer"
-                    className="inline-flex items-center justify-center rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm px-5 py-3 transition text-center"
+                    className="cta-primary inline-flex items-center justify-center rounded-xl text-sm px-5 py-3 text-center"
                   >
                     Visitar {casino.name} →
                   </a>
-                  <span className="text-[11px] text-slate-500 text-center sm:text-right">
-                    +18 · Aplican T&amp;C
-                  </span>
+                  <div className="flex items-center justify-between md:justify-end gap-3 text-[11px] text-slate-500">
+                    <span>+18 · T&amp;C</span>
+                    <Link
+                      href={`/casinos/${casino.slug}`}
+                      className="text-sky-400 hover:text-sky-300 font-semibold"
+                    >
+                      Reseña →
+                    </Link>
+                  </div>
                 </div>
               </div>
             );
@@ -284,17 +310,17 @@ async function CountryHubContent({ params }: PageProps) {
 
       {hub.featuredGuides.length > 0 && (
         <section aria-labelledby="hub-guides-heading" className="space-y-4">
-          <h2 id="hub-guides-heading" className="text-xl font-bold text-white">
+          <h2 id="hub-guides-heading" className="text-xl font-extrabold text-white">
             Guías destacadas en {hub.country.name}
           </h2>
-          <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
+          <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {hub.featuredGuides.map((guide) => (
               <Link
                 key={guide.href}
                 href={guide.href}
-                className="rounded-xl border border-slate-800 bg-slate-900/60 hover:border-emerald-500/60 p-4 transition block"
+                className="surface-card rounded-xl hover:border-sky-400/45 p-4 transition block"
               >
-                <p className="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold mb-1">
+                <p className="text-[11px] uppercase tracking-wider text-sky-400 font-semibold mb-1">
                   {guide.paymentName} · {guide.gameName}
                 </p>
                 <p className="text-sm font-bold text-white leading-snug">{guide.h1_title}</p>
@@ -309,10 +335,10 @@ async function CountryHubContent({ params }: PageProps) {
 
 export default function CountryHubPage({ params }: PageProps) {
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 py-10 md:py-12 px-4">
+    <main className="min-h-screen py-10 md:py-12 px-4">
       <Suspense
         fallback={
-          <div className="max-w-4xl mx-auto text-slate-400">Cargando hub de país...</div>
+          <div className="max-w-5xl mx-auto text-slate-400">Cargando hub de país...</div>
         }
       >
         <CountryHubContent params={params} />

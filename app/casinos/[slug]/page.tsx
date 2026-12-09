@@ -9,7 +9,14 @@ import {
   getAllCasinoProfiles,
   getCasinoProfileBySlug,
 } from "@/lib/casinos";
+import {
+  CasinoAvatar,
+  PaymentBadge,
+  ScorePill,
+  TrustStrip,
+} from "@/components/BrandBadges";
 import RolloverCalculator from "@/components/RolloverCalculator";
+import StickyMobileCta from "@/components/StickyMobileCta";
 import JsonLd from "@/components/JsonLd";
 
 type PageProps = {
@@ -61,11 +68,11 @@ function ScoreBar({ label, weight, value }: { label: string; weight: string; val
         <span className="text-slate-300 font-medium">
           {label} <span className="text-slate-500">({weight})</span>
         </span>
-        <strong className="text-white">{value.toFixed(1)} / 10</strong>
+        <strong className="font-num text-white">{value.toFixed(1)} / 10</strong>
       </div>
-      <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+      <div className="h-2 rounded-full bg-white/[0.08] overflow-hidden">
         <div
-          className="h-full rounded-full bg-emerald-400"
+          className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -143,71 +150,79 @@ async function CasinoReviewContent({ params }: PageProps) {
   ];
 
   return (
-    <article className="max-w-3xl mx-auto space-y-10 overflow-x-clip">
+    <article className="max-w-4xl mx-auto space-y-10 overflow-x-clip pb-20 sm:pb-0">
       <JsonLd data={structuredData} />
 
-      <nav aria-label="Ruta de navegación" className="text-xs text-slate-400 flex flex-wrap items-center gap-1.5">
-        <Link href="/" className="hover:text-emerald-400 transition">
+      <nav
+        aria-label="Ruta de navegación"
+        className="text-xs text-slate-400 flex flex-wrap items-center gap-1.5"
+      >
+        <Link href="/" className="hover:text-white transition">
           Inicio
         </Link>
         <span className="text-slate-600">/</span>
-        <Link href="/casinos" className="hover:text-emerald-400 transition">
+        <Link href="/casinos" className="hover:text-white transition">
           Reseñas
         </Link>
         <span className="text-slate-600">/</span>
-        <span className="text-emerald-400 font-semibold">{casino.name}</span>
+        <span className="text-sky-400 font-semibold">{casino.name}</span>
       </nav>
 
       {/* Hero de conversión */}
-      <header className="rounded-2xl border border-emerald-500/50 bg-slate-900/90 p-6 space-y-5 shadow-lg shadow-emerald-950/30">
+      <header className="surface-card-featured rounded-2xl p-6 md:p-7 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs uppercase tracking-wider font-bold text-emerald-400">
+          <span className="text-xs uppercase tracking-wider font-bold text-sky-400">
             Reseña Verificada · Chile (CLP)
           </span>
-          <Link
-            href="/metodologia"
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:border-amber-400 transition"
-          >
-            <span>CasinoRank Score</span>
-            <span className="text-white text-sm">{casino.casinoRankScore.toFixed(1)}/10</span>
-          </Link>
+          <ScorePill score={casino.casinoRankScore} />
         </div>
 
-        <div className="space-y-2">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-white leading-tight">
-            {casino.name}: Opiniones, Retiros en CLP y Bono
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400">
-            Licencia extranjera verificable:{" "}
-            <strong className="text-slate-200">{licenseFull}</strong>
-          </p>
+        <div className="flex items-start gap-4">
+          <CasinoAvatar slug={casino.slug} name={casino.name} size="lg" />
+          <div className="space-y-1.5 min-w-0">
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+              {casino.name}: Opiniones, Retiros en CLP y Bono
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-400">
+              Licencia extranjera verificable:{" "}
+              <strong className="text-slate-200">{licenseFull}</strong>
+            </p>
+          </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <TrustStrip />
+
+        <div className="rounded-xl border border-white/[0.08] bg-[#070c17] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+            <p className="text-[11px] uppercase tracking-wider text-sky-400 font-bold">
               Oferta destacada en Chile
             </p>
-            <p className="text-base font-bold text-emerald-300">{casino.bonusText}</p>
+            <p className="text-base font-bold text-white">{casino.bonusText}</p>
             {casino.primaryOffer && (
               <p className="text-xs text-slate-400">
-                Mín. {formatCLP(casino.primaryOffer.minDepositLocal)} · Rollover{" "}
-                {casino.primaryOffer.wageringMultiplier}x
+                Mín.{" "}
+                <strong className="font-num text-slate-200">
+                  {formatCLP(casino.primaryOffer.minDepositLocal)}
+                </strong>{" "}
+                · Rollover{" "}
+                <strong className="font-num text-slate-200">
+                  {casino.primaryOffer.wageringMultiplier}x
+                </strong>
                 {casino.primaryOffer.validDays ? ` · ${casino.primaryOffer.validDays} días` : ""}
               </p>
             )}
           </div>
 
-          <div className="flex flex-col items-stretch sm:items-end gap-1.5 shrink-0">
+          <div className="flex flex-col items-stretch md:items-end gap-1.5 shrink-0 md:w-52">
             <a
               href={outHeroHref}
               target="_blank"
               rel="nofollow sponsored noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm px-6 py-3.5 transition text-center"
+              className="cta-primary inline-flex items-center justify-center rounded-xl text-sm px-6 py-3.5 text-center"
             >
               Ir a {casino.name} →
             </a>
-            <span className="text-[11px] text-slate-500 text-center sm:text-right">
+            <span className="text-[11px] text-slate-500 text-center md:text-right">
               +18 · Aplican T&amp;C · Juego responsable
             </span>
           </div>
@@ -215,12 +230,13 @@ async function CasinoReviewContent({ params }: PageProps) {
       </header>
 
       {/* Desglose cuantitativo CasinoRank Score */}
-      <section aria-labelledby="score-breakdown" className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
+      <section aria-labelledby="score-breakdown" className="surface-card rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="score-breakdown" className="text-xl font-bold text-white">
-            Desglose del CasinoRank Score ({casino.casinoRankScore.toFixed(1)}/10)
+          <h2 id="score-breakdown" className="text-xl font-extrabold text-white">
+            Desglose del CasinoRank Score (
+            <span className="font-num">{casino.casinoRankScore.toFixed(1)}/10</span>)
           </h2>
-          <Link href="/metodologia" className="text-xs text-emerald-400 hover:text-emerald-300">
+          <Link href="/metodologia" className="text-xs text-sky-400 hover:text-sky-300 font-medium">
             Cómo calculamos esta nota →
           </Link>
         </div>
@@ -235,7 +251,7 @@ async function CasinoReviewContent({ params }: PageProps) {
 
       {/* Pros y Contras honestos */}
       <section aria-labelledby="pros-cons" className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-3">
+        <div className="rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.05] p-5 space-y-3">
           <h2 id="pros-cons" className="text-lg font-bold text-emerald-300">
             Lo mejor de {casino.name}
           </h2>
@@ -249,7 +265,7 @@ async function CasinoReviewContent({ params }: PageProps) {
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-5 space-y-3">
+        <div className="rounded-2xl border border-rose-400/25 bg-rose-500/[0.05] p-5 space-y-3">
           <h2 className="text-lg font-bold text-rose-300">Puntos a tener en cuenta</h2>
           <ul className="space-y-2 text-sm text-slate-300">
             {casino.cons.map((con) => (
@@ -264,7 +280,7 @@ async function CasinoReviewContent({ params }: PageProps) {
 
       {/* Matriz completa de Pagos y Retiros en Chile */}
       <section aria-labelledby="payment-matrix-heading" className="space-y-4">
-        <h2 id="payment-matrix-heading" className="text-2xl font-bold text-white">
+        <h2 id="payment-matrix-heading" className="text-2xl font-extrabold text-white">
           Métodos de pago y retiro en {casino.name} (Chile · CLP)
         </h2>
 
@@ -273,18 +289,17 @@ async function CasinoReviewContent({ params }: PageProps) {
             {casino.paymentRoutes.map((route) => (
               <div
                 key={route.paymentSlug}
-                className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2"
+                className="surface-card rounded-xl p-4 space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link
+                  <PaymentBadge
+                    slug={route.paymentSlug}
+                    name={route.paymentName}
                     href={`/chile/${route.paymentSlug}`}
-                    className="text-base font-bold text-emerald-400 hover:text-emerald-300 transition"
-                  >
-                    {route.paymentName} →
-                  </Link>
+                  />
                   <span className="text-xs text-slate-400">
                     Plazo retiro:{" "}
-                    <strong className="text-white">
+                    <strong className="font-num text-white">
                       {route.withdrawalEtaHours ? `~${route.withdrawalEtaHours}h` : "1–24h"}
                     </strong>
                   </span>
@@ -293,24 +308,30 @@ async function CasinoReviewContent({ params }: PageProps) {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-300">
                   <div>
                     <span className="text-slate-500 block text-[11px]">Depósito mín.</span>
-                    <strong className="text-white">{formatCLP(route.minDepositLocal)}</strong>
+                    <strong className="font-num text-white">
+                      {formatCLP(route.minDepositLocal)}
+                    </strong>
                   </div>
                   <div>
                     <span className="text-slate-500 block text-[11px]">Retiro mín.</span>
-                    <strong className="text-white">{formatCLP(route.minWithdrawalLocal)}</strong>
+                    <strong className="font-num text-white">
+                      {formatCLP(route.minWithdrawalLocal)}
+                    </strong>
                   </div>
                   <div>
                     <span className="text-slate-500 block text-[11px]">Retiro directo</span>
                     <strong
                       className={route.supportsWithdrawal ? "text-emerald-400" : "text-amber-300"}
                     >
-                      {route.supportsWithdrawal ? "Sí (directo)" : "Vía transferencia / CuentaRUT"}
+                      {route.supportsWithdrawal ? "✓ Sí (directo)" : "Transferencia / CuentaRUT"}
                     </strong>
                   </div>
                 </div>
 
                 {route.notes && (
-                  <p className="text-xs text-slate-400 leading-relaxed">{route.notes}</p>
+                  <p className="text-xs text-slate-400 leading-relaxed border-t border-white/[0.05] pt-2">
+                    {route.notes}
+                  </p>
                 )}
               </div>
             ))}
@@ -347,8 +368,11 @@ async function CasinoReviewContent({ params }: PageProps) {
 
       {/* Comparar contra otros operadores */}
       {others.length > 0 && (
-        <section aria-labelledby="compare-others" className="space-y-4 pt-6 border-t border-slate-800">
-          <h2 id="compare-others" className="text-xl font-bold text-white">
+        <section
+          aria-labelledby="compare-others"
+          className="space-y-4 pt-6 border-t border-white/[0.08]"
+        >
+          <h2 id="compare-others" className="text-xl font-extrabold text-white">
             Compara {casino.name} cara a cara con alternativas en Chile
           </h2>
           <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
@@ -358,17 +382,20 @@ async function CasinoReviewContent({ params }: PageProps) {
                 <Link
                   key={other.slug}
                   href={`/casinos/comparar/${pairSlug}`}
-                  className="rounded-xl border border-slate-800 bg-slate-900/60 hover:border-emerald-500/60 p-4 transition flex items-center justify-between gap-3"
+                  className="surface-card rounded-xl hover:border-sky-400/45 p-4 transition flex items-center justify-between gap-3"
                 >
-                  <div className="min-w-0">
-                    <p className="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">
-                      Versus · Score {other.casinoRankScore.toFixed(1)}/10
-                    </p>
-                    <p className="text-sm font-bold text-white truncate">
-                      {casino.name} vs {other.name}
-                    </p>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <CasinoAvatar slug={other.slug} name={other.name} size="sm" />
+                    <div className="min-w-0">
+                      <p className="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">
+                        Versus · Score {other.casinoRankScore.toFixed(1)}/10
+                      </p>
+                      <p className="text-sm font-bold text-white truncate">
+                        {casino.name} vs {other.name}
+                      </p>
+                    </div>
                   </div>
-                  <span className="text-xs text-emerald-400 font-semibold shrink-0">Ver →</span>
+                  <span className="text-xs text-sky-400 font-semibold shrink-0">Ver →</span>
                 </Link>
               );
             })}
@@ -377,18 +404,18 @@ async function CasinoReviewContent({ params }: PageProps) {
       )}
 
       {/* FAQs visibles sincronizadas con FAQPage JSON-LD */}
-      <section aria-labelledby="review-faq-heading" className="space-y-3 pt-6 border-t border-slate-800">
-        <h2 id="review-faq-heading" className="text-xl font-bold text-white">
+      <section
+        aria-labelledby="review-faq-heading"
+        className="space-y-3 pt-6 border-t border-white/[0.08]"
+      >
+        <h2 id="review-faq-heading" className="text-xl font-extrabold text-white">
           Preguntas frecuentes sobre {casino.name} en Chile
         </h2>
         {faqs.map((faq) => (
-          <details
-            key={faq.question}
-            className="group rounded-xl border border-slate-800 bg-slate-900/60 p-4"
-          >
+          <details key={faq.question} className="surface-card group rounded-xl p-4">
             <summary className="cursor-pointer list-none font-semibold text-sm text-white flex items-center justify-between gap-3">
               <span>{faq.question}</span>
-              <span className="text-emerald-400 text-lg leading-none group-open:rotate-45 transition-transform">
+              <span className="text-sky-400 text-lg leading-none group-open:rotate-45 transition-transform">
                 +
               </span>
             </summary>
@@ -396,16 +423,25 @@ async function CasinoReviewContent({ params }: PageProps) {
           </details>
         ))}
       </section>
+
+      <StickyMobileCta
+        casinoSlug={casino.slug}
+        casinoName={casino.name}
+        score={casino.casinoRankScore}
+        headline={casino.bonusText}
+        ctaLabel="Ir a la oferta →"
+        canonicalPath={canonicalPath}
+      />
     </article>
   );
 }
 
 export default function CasinoReviewPage({ params }: PageProps) {
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 py-10 md:py-12 px-4">
+    <main className="min-h-screen py-10 md:py-12 px-4">
       <Suspense
         fallback={
-          <div className="max-w-3xl mx-auto text-slate-400">Cargando reseña...</div>
+          <div className="max-w-4xl mx-auto text-slate-400">Cargando reseña...</div>
         }
       >
         <CasinoReviewContent params={params} />

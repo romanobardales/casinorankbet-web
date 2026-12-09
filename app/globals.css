@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #060a13;
+  --foreground: #f1f5f9;
+  --surface: #0c1322;
+  --surface-elevated: #111b2e;
 }
 
 @theme inline {
@@ -12,15 +14,60 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.11), transparent 65%),
+    radial-gradient(ellipse 55% 35% at 85% 0%, rgba(16, 185, 129, 0.08), transparent 60%);
+  background-repeat: no-repeat;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background: linear-gradient(180deg, rgba(17, 27, 46, 0.88) 0%, rgba(12, 19, 34, 0.94) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 30px -15px rgba(0, 0, 0, 0.65);
+}
+
+.surface-card-featured {
+  background: linear-gradient(180deg, rgba(20, 32, 54, 0.96) 0%, rgba(12, 19, 34, 0.98) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(251, 191, 36, 0.18),
+    0 16px 40px -16px rgba(16, 185, 129, 0.22);
+}
+
+.cta-primary {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #14b8a6 100%);
+  color: #03150f;
+  font-weight: 800;
+  box-shadow:
+    0 10px 24px -8px rgba(16, 185, 129, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+}
+
+.cta-primary:hover {
+  filter: brightness(1.07);
+  box-shadow:
+    0 14px 28px -8px rgba(52, 211, 153, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.cta-primary:active {
+  transform: scale(0.985);
 }

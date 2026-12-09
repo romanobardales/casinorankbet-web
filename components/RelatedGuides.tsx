@@ -101,8 +101,6 @@ async function getRelatedGuides({
     });
   }
 
-  // Bloque 1: exactamente 3 guías del mismo método de pago.
-  // Prioriza otros juegos (para abrir el grafo interno) y mismo bono como relevancia directa.
   const samePayment = normalized
     .filter((item) => item.payment.slug === paymentSlug)
     .sort((a, b) => {
@@ -120,8 +118,6 @@ async function getRelatedGuides({
 
   const usedHrefs = new Set(samePayment.map((item) => item.href));
 
-  // Bloque 2: exactamente 3 guías del mismo juego sin repetir URLs del bloque 1.
-  // Prioriza otros métodos de pago para conectar todos los pagos disponibles.
   const sameGame = normalized
     .filter((item) => item.game.slug === gameSlug && !usedHrefs.has(item.href))
     .sort((a, b) => {
@@ -168,19 +164,19 @@ function RelatedGuideGroup({
           <li key={guide.href} className="min-w-0">
             <Link
               href={guide.href}
-              className="group flex h-full flex-col justify-between bg-slate-900 border border-slate-800 hover:border-emerald-500/60 rounded-xl p-4 transition"
+              className="surface-card group flex h-full flex-col justify-between rounded-xl p-4 hover:border-sky-400/45 transition"
             >
               <div>
-                <div className="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold mb-1.5">
+                <div className="text-[11px] uppercase tracking-wider text-sky-400 font-semibold mb-1.5">
                   {guide.payment.name} · {guide.game.name}
                 </div>
-                <p className="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors leading-snug mb-3">
+                <p className="text-sm font-bold text-white group-hover:text-sky-200 transition-colors leading-snug mb-3">
                   {guide.h1_title}
                 </p>
               </div>
-              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-800/70 text-xs">
+              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-white/[0.06] text-xs">
                 <span className="text-slate-400 truncate">{guide.bonus.name}</span>
-                <span className="text-emerald-400 font-medium shrink-0">Ver →</span>
+                <span className="text-sky-400 font-semibold shrink-0">Ver →</span>
               </div>
             </Link>
           </li>
@@ -199,10 +195,10 @@ export default async function RelatedGuides(props: RelatedGuidesProps) {
   return (
     <nav
       aria-label="Guías relacionadas"
-      className="mt-14 pt-10 border-t border-slate-800 space-y-6"
+      className="mt-14 pt-10 border-t border-white/[0.08] space-y-6"
     >
       <div>
-        <h2 className="text-2xl font-bold text-white mb-1.5">Guías relacionadas</h2>
+        <h2 className="text-2xl font-extrabold text-white mb-1.5">Guías relacionadas</h2>
         <p className="text-sm text-slate-400">
           Compara alternativas verificadas con el mismo método de pago o el mismo juego.
         </p>

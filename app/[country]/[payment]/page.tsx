@@ -14,6 +14,13 @@ import {
   unwrapRelation,
 } from "@/lib/site";
 import { formatCLP, getEnrichedCasinosForGuide } from "@/lib/casinos";
+import {
+  CasinoAvatar,
+  PaymentBadge,
+  ScorePill,
+  TrustStrip,
+} from "@/components/BrandBadges";
+import StickyMobileCta from "@/components/StickyMobileCta";
 import JsonLd from "@/components/JsonLd";
 
 type PageProps = {
@@ -163,6 +170,7 @@ async function PaymentHubContent({ params }: PageProps) {
   const canonicalPath = buildCanonicalPath(hub.country.slug, hub.payment.slug);
   const compatibleCasinos = casinoData.casinos.filter((c) => c.supportsRequestedPayment);
   const shownCasinos = compatibleCasinos.length > 0 ? compatibleCasinos : casinoData.casinos;
+  const winnerCasino = shownCasinos[0] ?? null;
 
   const faqs = [
     {
@@ -212,23 +220,27 @@ async function PaymentHubContent({ params }: PageProps) {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-10">
+    <div className="max-w-4xl mx-auto space-y-10 pb-20 sm:pb-0">
       <JsonLd data={structuredData} />
 
-      <header className="space-y-3">
+      <header className="space-y-4">
         <nav aria-label="Ruta de navegación" className="text-xs text-slate-400">
-          <Link href="/" className="hover:text-emerald-400 transition">
+          <Link href="/" className="hover:text-white transition">
             Inicio
           </Link>{" "}
           <span className="text-slate-600">/</span>{" "}
-          <Link href={countryHubPath} className="hover:text-emerald-400 transition">
+          <Link href={countryHubPath} className="hover:text-white transition">
             {hub.country.name}
           </Link>{" "}
           <span className="text-slate-600">/</span>{" "}
-          <span className="text-emerald-400 font-semibold">{hub.payment.name}</span>
+          <span className="text-sky-400 font-semibold">{hub.payment.name}</span>
         </nav>
 
-        <h1 className="text-3xl md:text-4xl font-extrabold text-white leading-tight">
+        <div>
+          <PaymentBadge slug={hub.payment.slug} name={hub.payment.name} />
+        </div>
+
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight">
           Mejores Casinos con {hub.payment.name} en {hub.country.name}
         </h1>
         <p className="text-slate-400 text-base leading-relaxed">
@@ -236,10 +248,11 @@ async function PaymentHubContent({ params }: PageProps) {
           <strong className="text-slate-200">{hub.payment.name}</strong>, ruta real de retiro en
           pesos chilenos (CLP) y bonos con condiciones verificadas.
         </p>
+        <TrustStrip />
       </header>
 
       <section aria-labelledby="payment-casinos-heading" className="space-y-4">
-        <h2 id="payment-casinos-heading" className="text-2xl font-bold text-white">
+        <h2 id="payment-casinos-heading" className="text-2xl font-extrabold text-white">
           Operadores compatibles con {hub.payment.name}
         </h2>
 
@@ -249,51 +262,66 @@ async function PaymentHubContent({ params }: PageProps) {
             return (
               <div
                 key={casino.slug}
-                className={`rounded-2xl border p-5 space-y-4 ${
-                  index === 0
-                    ? "bg-slate-900/95 border-emerald-500/60"
-                    : "bg-slate-900/75 border-slate-800"
+                className={`rounded-2xl p-5 space-y-4 ${
+                  index === 0 ? "surface-card-featured" : "surface-card"
                 }`}
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-xl font-bold text-white">
-                        {index + 1}. {casino.name}
-                      </h3>
-                      <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                        Score {casino.casinoRankScore.toFixed(1)}/10
-                      </span>
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                    <CasinoAvatar slug={casino.slug} name={casino.name} size="md" />
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {index === 0 && (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-amber-400 text-slate-950">
+                            ★ #1 {hub.payment.name}
+                          </span>
+                        )}
+                        <h3 className="text-xl font-extrabold text-white">
+                          <Link
+                            href={`/casinos/${casino.slug}`}
+                            className="hover:text-sky-300 transition"
+                          >
+                            {index + 1}. {casino.name}
+                          </Link>
+                        </h3>
+                        <ScorePill score={casino.casinoRankScore} />
+                      </div>
+                      <p className="text-sm font-bold text-slate-100">{casino.bonusText}</p>
+                      {casino.licenseAuthority && (
+                        <p className="text-[11px] text-slate-400">
+                          Licencia: {casino.licenseAuthority}
+                          {casino.licenseNumber ? ` (${casino.licenseNumber})` : ""}
+                        </p>
+                      )}
                     </div>
-                    <p className="text-sm font-semibold text-emerald-300">{casino.bonusText}</p>
-                    {casino.licenseAuthority && (
-                      <p className="text-[11px] text-slate-400">
-                        Licencia: {casino.licenseAuthority}
-                        {casino.licenseNumber ? ` (${casino.licenseNumber})` : ""}
-                      </p>
-                    )}
                   </div>
 
-                  <div className="flex flex-col items-stretch sm:items-end gap-1.5 shrink-0">
+                  <div className="flex flex-col items-stretch md:items-end gap-1.5 shrink-0 md:w-52">
                     <a
                       href={outHref}
                       target="_blank"
                       rel="nofollow sponsored noopener noreferrer"
-                      className="inline-flex items-center justify-center rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm px-5 py-3 transition text-center"
+                      className="cta-primary inline-flex items-center justify-center rounded-xl text-sm px-5 py-3 text-center"
                     >
                       Depositar con {hub.payment.name} →
                     </a>
-                    <span className="text-[11px] text-slate-500 text-center sm:text-right">
-                      +18 · Aplican T&amp;C
-                    </span>
+                    <div className="flex items-center justify-between md:justify-end gap-3 text-[11px] text-slate-500">
+                      <span>+18 · Aplican T&amp;C</span>
+                      <Link
+                        href={`/casinos/${casino.slug}`}
+                        className="text-sky-400 hover:text-sky-300 font-semibold"
+                      >
+                        Reseña →
+                      </Link>
+                    </div>
                   </div>
                 </div>
 
                 {casino.paymentRoute && (
-                  <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <div className="rounded-xl border border-white/[0.08] bg-[#070c17] p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                     <div>
                       <span className="text-slate-500 block text-[11px]">Depósito mínimo</span>
-                      <strong className="text-white">
+                      <strong className="font-num text-white">
                         {formatCLP(casino.paymentRoute.minDepositLocal)}
                       </strong>
                     </div>
@@ -307,13 +335,13 @@ async function PaymentHubContent({ params }: PageProps) {
                         }
                       >
                         {casino.paymentRoute.supportsWithdrawal
-                          ? "Sí (directo)"
-                          : "Vía transferencia / CuentaRUT"}
+                          ? "✓ Sí (directo)"
+                          : "Transferencia / CuentaRUT"}
                       </strong>
                     </div>
                     <div>
                       <span className="text-slate-500 block text-[11px]">Plazo estimado</span>
-                      <strong className="text-white">
+                      <strong className="font-num text-white">
                         {casino.paymentRoute.withdrawalEtaHours
                           ? `~${casino.paymentRoute.withdrawalEtaHours}h`
                           : "1–24h"}
@@ -328,7 +356,7 @@ async function PaymentHubContent({ params }: PageProps) {
       </section>
 
       <section aria-labelledby="payment-guides-heading" className="space-y-4">
-        <h2 id="payment-guides-heading" className="text-xl font-bold text-white">
+        <h2 id="payment-guides-heading" className="text-xl font-extrabold text-white">
           Guías por juego y bono con {hub.payment.name}
         </h2>
         <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
@@ -336,32 +364,29 @@ async function PaymentHubContent({ params }: PageProps) {
             <Link
               key={guide.href}
               href={guide.href}
-              className="rounded-xl border border-slate-800 bg-slate-900/60 hover:border-emerald-500/60 p-4 transition flex flex-col justify-between gap-2"
+              className="surface-card rounded-xl hover:border-sky-400/45 p-4 transition flex flex-col justify-between gap-2"
             >
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold mb-1">
+                <p className="text-[11px] uppercase tracking-wider text-sky-400 font-semibold mb-1">
                   {guide.gameName} · {guide.bonusName}
                 </p>
                 <p className="text-sm font-bold text-white leading-snug">{guide.h1_title}</p>
               </div>
-              <span className="text-xs text-emerald-400 font-medium">Ver guía →</span>
+              <span className="text-xs text-sky-400 font-semibold">Ver guía →</span>
             </Link>
           ))}
         </div>
       </section>
 
-      <section aria-labelledby="payment-faq-heading" className="space-y-3 pt-4 border-t border-slate-800">
-        <h2 id="payment-faq-heading" className="text-xl font-bold text-white">
+      <section aria-labelledby="payment-faq-heading" className="space-y-3 pt-6 border-t border-white/[0.08]">
+        <h2 id="payment-faq-heading" className="text-xl font-extrabold text-white">
           Preguntas frecuentes sobre {hub.payment.name}
         </h2>
         {faqs.map((faq) => (
-          <details
-            key={faq.question}
-            className="group rounded-xl border border-slate-800 bg-slate-900/60 p-4"
-          >
+          <details key={faq.question} className="surface-card group rounded-xl p-4">
             <summary className="cursor-pointer list-none font-semibold text-sm text-white flex items-center justify-between gap-3">
               <span>{faq.question}</span>
-              <span className="text-emerald-400 text-lg leading-none group-open:rotate-45 transition-transform">
+              <span className="text-sky-400 text-lg leading-none group-open:rotate-45 transition-transform">
                 +
               </span>
             </summary>
@@ -369,13 +394,24 @@ async function PaymentHubContent({ params }: PageProps) {
           </details>
         ))}
       </section>
+
+      {winnerCasino && (
+        <StickyMobileCta
+          casinoSlug={winnerCasino.slug}
+          casinoName={winnerCasino.name}
+          score={winnerCasino.casinoRankScore}
+          headline={winnerCasino.bonusText}
+          ctaLabel={`Usar ${hub.payment.name} →`}
+          canonicalPath={canonicalPath}
+        />
+      )}
     </div>
   );
 }
 
 export default function PaymentHubPage({ params }: PageProps) {
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 py-10 md:py-12 px-4">
+    <main className="min-h-screen py-10 md:py-12 px-4">
       <Suspense
         fallback={
           <div className="max-w-4xl mx-auto text-slate-400">Cargando hub de pago...</div>
