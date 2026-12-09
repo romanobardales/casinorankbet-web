@@ -36,6 +36,12 @@ export default function Footer() {
             <Link href="/" className="hover:text-emerald-400 transition-colors">
               Inicio
             </Link>
+            <Link href="/chile" className="hover:text-emerald-400 transition-colors">
+              Chile (CLP)
+            </Link>
+            <Link href="/casinos" className="hover:text-emerald-400 transition-colors">
+              Reseñas
+            </Link>
             <Link href="/metodologia" className="hover:text-emerald-400 transition-colors">
               Metodología
             </Link>

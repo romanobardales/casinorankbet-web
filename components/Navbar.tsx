@@ -13,7 +13,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-4 sm:gap-5">
+        <div className="flex items-center gap-3.5 sm:gap-5">
           <Link
             href="/"
             className="text-sm font-medium text-slate-300 hover:text-emerald-400 transition-colors"
@@ -21,12 +21,18 @@ export default function Navbar() {
             Guías
           </Link>
           <Link
-            href="/metodologia"
+            href="/casinos"
             className="text-sm font-medium text-slate-300 hover:text-emerald-400 transition-colors"
+          >
+            Reseñas
+          </Link>
+          <Link
+            href="/metodologia"
+            className="hidden sm:inline text-sm font-medium text-slate-300 hover:text-emerald-400 transition-colors"
           >
             Metodología
           </Link>
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+          <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-full">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             +18 · Juego Responsable
           </span>

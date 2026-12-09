@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { MetadataRoute } from "next";
 import { supabase } from "@/lib/supabase";
 import { SITE_URL, buildCanonicalPath, unwrapRelation } from "@/lib/site";
+import { getCanonicalComparePairs } from "@/lib/casinos";
 
 type SitemapRow = {
   published_at: string | null;
@@ -16,12 +17,18 @@ type ActiveOfferRow = {
   bonus_types: { slug: string } | { slug: string }[];
 };
 
+type CasinoSitemapRow = {
+  slug: string;
+  affiliate_status: string | null;
+  updated_at: string | null;
+};
+
 async function getSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   cacheLife("hours");
-  cacheTag("seo-guides", "casino-offers", "sitemap");
+  cacheTag("seo-guides", "casino-offers", "casinos", "sitemap");
 
-  const [{ data: guideRows }, { data: activeOffers }, { data: latestCasino }] =
+  const [{ data: guideRows }, { data: activeOffers }, { data: casinoRows }] =
     await Promise.all([
       supabase
         .from("seo_content")
@@ -42,10 +49,9 @@ async function getSitemapEntries(): Promise<MetadataRoute.Sitemap> {
         .eq("is_active", true),
       supabase
         .from("casinos")
-        .select("updated_at")
+        .select("slug, affiliate_status, updated_at")
         .order("updated_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
+        .limit(50),
     ]);
 
   const activeBonusKeys = new Set<string>();
@@ -55,8 +61,12 @@ async function getSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     if (c && b) activeBonusKeys.add(`${c}:${b}`);
   }
 
-  const latestCasinoDate = latestCasino?.updated_at
-    ? new Date(latestCasino.updated_at)
+  const casinos = ((casinoRows as CasinoSitemapRow[] | null) ?? []).filter(
+    (c) => c.affiliate_status?.toLowerCase() !== "paused"
+  );
+
+  const latestCasinoDate = casinos[0]?.updated_at
+    ? new Date(casinos[0].updated_at)
     : new Date("2026-12-09T00:00:00Z");
 
   const rows = (guideRows as SitemapRow[] | null) ?? [];
@@ -117,6 +127,27 @@ async function getSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     }),
   ];
 
+  const casinoReviewRoutes: MetadataRoute.Sitemap = [
+    {
+      url: `${SITE_URL}/casinos`,
+      lastModified: latestCasinoDate,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    ...casinos.map((casino) => ({
+      url: `${SITE_URL}${buildCanonicalPath("casinos", casino.slug)}`,
+      lastModified: casino.updated_at ? new Date(casino.updated_at) : latestCasinoDate,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
+    ...getCanonicalComparePairs(casinos.map((c) => c.slug)).map((pair) => ({
+      url: `${SITE_URL}${buildCanonicalPath("casinos", "comparar", pair.pairSlug)}`,
+      lastModified: latestCasinoDate,
+      changeFrequency: "weekly" as const,
+      priority: 0.75,
+    })),
+  ];
+
   const staticTrustRoutes: MetadataRoute.Sitemap = [
     "/metodologia",
     "/juego-responsable",
@@ -138,6 +169,7 @@ async function getSitemapEntries(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     ...hubRoutes,
+    ...casinoReviewRoutes,
     ...dynamicRoutes,
     ...staticTrustRoutes,
   ];

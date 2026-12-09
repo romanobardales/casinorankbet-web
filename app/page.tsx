@@ -8,12 +8,13 @@ import {
   formatSlugLabel,
   unwrapRelation,
 } from "@/lib/site";
+import { getAllCasinoProfiles, getCanonicalComparePairs } from "@/lib/casinos";
 import GuidesExplorer, { type GuideItem } from "@/components/GuidesExplorer";
 
 export const metadata: Metadata = {
   title: `${SITE_NAME} | Guías de Casinos, Bonos y Pagos Verificados en Chile`,
   description:
-    "Compara los mejores casinos online en Chile por método de pago (Webpay, CuentaRUT, USDT), juego y tipo de bono. Guías actualizadas y enlaces verificados.",
+    "Compara los mejores casinos online en Chile por método de pago (WebPay, CuentaRUT, MACH, Tenpo, Khipu, USDT), juego y tipo de bono. Reseñas, calculadora de rollover y enlaces verificados.",
   alternates: {
     canonical: "/",
     languages: {
@@ -142,8 +143,15 @@ function getFeaturedGroups(guides: GuideItem[]): FeaturedPaymentGroup[] {
 }
 
 export default async function HomePage() {
-  const guides = await getAllGuides();
+  const [guides, casinoProfiles] = await Promise.all([
+    getAllGuides(),
+    getAllCasinoProfiles("chile"),
+  ]);
   const featuredGroups = getFeaturedGroups(guides);
+  const profilesBySlug = new Map(casinoProfiles.map((c) => [c.slug, c]));
+  const featuredVersus = getCanonicalComparePairs(
+    casinoProfiles.map((c) => c.slug)
+  ).slice(0, 4);
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100 py-12 px-4">
@@ -156,10 +164,82 @@ export default async function HomePage() {
             Guías de Casinos y Bonos Verificados
           </h1>
           <p className="text-slate-400 text-lg">
-            Filtra por método de pago, juego y tipo de bono para encontrar plataformas verificadas
-            con depósitos en pesos chilenos y condiciones transparentes.
+            Filtra por método de pago (WebPay, CuentaRUT, MACH, Tenpo, Khipu, USDT), juego y tipo
+            de bono para encontrar plataformas verificadas con condiciones transparentes en CLP.
           </p>
         </header>
+
+        {casinoProfiles.length > 0 && (
+          <section
+            aria-labelledby="featured-reviews-heading"
+            className="mb-8 bg-slate-900/50 border border-slate-800 rounded-2xl p-5 space-y-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2
+                  id="featured-reviews-heading"
+                  className="text-lg font-bold text-white"
+                >
+                  Reseñas y comparativas cara a cara en Chile
+                </h2>
+                <p className="text-xs text-slate-400 mt-1">
+                  Licencias verificables, tiempos reales de retiro en CLP y CasinoRank Score.
+                </p>
+              </div>
+              <Link
+                href="/casinos"
+                className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition"
+              >
+                Ver todas las reseñas →
+              </Link>
+            </div>
+
+            <div className="grid gap-2.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              {casinoProfiles.map((casino) => (
+                <Link
+                  key={casino.slug}
+                  href={`/casinos/${casino.slug}`}
+                  className="group rounded-xl border border-slate-800 bg-slate-950/70 hover:border-emerald-500/60 p-3.5 transition flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-white group-hover:text-emerald-300 truncate">
+                      {casino.name}
+                    </p>
+                    <p className="text-[11px] text-slate-400 truncate">
+                      {casino.licenseAuthority ?? "Licencia internacional"}
+                    </p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+                    {casino.casinoRankScore.toFixed(1)}
+                  </span>
+                </Link>
+              ))}
+            </div>
+
+            {featuredVersus.length > 0 && (
+              <div className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-2">
+                <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mr-1">
+                  Versus populares:
+                </span>
+                {featuredVersus.map((pair) => {
+                  const left = profilesBySlug.get(pair.leftSlug);
+                  const right = profilesBySlug.get(pair.rightSlug);
+                  if (!left || !right) return null;
+                  return (
+                    <Link
+                      key={pair.pairSlug}
+                      href={`/casinos/comparar/${pair.pairSlug}`}
+                      className="rounded-lg border border-slate-800 bg-slate-950/80 hover:border-emerald-500/60 px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-emerald-300 transition"
+                    >
+                      {left.name.replace(" Chile", "").replace(" Casino", "")} vs{" "}
+                      {right.name.replace(" Chile", "").replace(" Casino", "")}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
 
         {featuredGroups.length > 0 && (
           <section
